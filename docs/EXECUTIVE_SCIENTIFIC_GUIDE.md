@@ -9,13 +9,13 @@
 | Full Name (Acronym) | Practical Meaning |
 | :--- | :--- |
 | **Contextual Harmonization & Ecological Regularization Architecture (COHERA)** | Complete 3-stage spatio-temporal post-processing and seam harmonization framework. |
-| **Transition Learning Multidimensional Gap (TLMG, `cohera.tlmg`)** | Stage 1 neural sequence + biome Conditional Random Field (CRF) module that learns real ecological transitions and cloud reliability. |
-| **Spatial, Morphological & Temporal Guards (`cohera.guards`)** | Stage 2 edge-aware cleaning, linear valley protection (*Frangi* + *Top-Hat*), Filament v2 road filter, symmetric oscillation suppression, and `60% / 40%` boundary guards. |
-| **Tile Probability Seam (TPS, `cohera.tps`)** | Stage 3 (optional / standalone) Screened Poisson Partial Differential Equation (PDE) module that removes straight-line seams across orbital scenes/charts without blurring. |
+| **Transition Learning Multidimensional Gap (TLMG, `cohera.tlmg`)** | Stage 1 neural sequence + biome [Conditional Random Field (CRF)](https://repository.upenn.edu/items/c9aea099-b5c8-4fdd-901c-15b6f889e4a7) module that learns real ecological transitions and cloud reliability. |
+| **Spatial, Morphological & Temporal Guards (`cohera.guards`)** | Stage 2 edge-aware cleaning, linear valley protection ([*Frangi Vesselness Filter*](https://doi.org/10.1007/bfb0056195) + [*Black Top-Hat*](https://doi.org/10.1007/978-3-662-05088-0)), Filament v2 road filter, symmetric oscillation suppression, and `60% / 40%` boundary guards. |
+| **Tile Probability Seam (TPS, `cohera.tps`)** | Stage 3 (optional / standalone) [*Screened Poisson*](https://doi.org/10.1145/1731047.1731048) ([Poisson image editing](https://doi.org/10.1145/882262.882269)) Partial Differential Equation (PDE) module that removes straight-line seams across orbital scenes/charts without blurring. |
 | **Permanent Preservation Area (APP — *Área de Preservação Permanente*)** | Narrow riparian forest corridors along rivers and creeks protected by Brazilian law. |
-| **Random Forest (RF)** | Per-year/per-scene classifier generating raw annual probability maps. |
-| **Bidirectional Gated Recurrent Unit (BiGRU)** | Bidirectional recurrent neural network reading the entire multi-year trajectory forward and backward simultaneously. |
-| **Conditional Random Field (CRF) / Markov Random Field (MRF)** | Probabilistic graphical models stabilizing temporal trajectories by biome (CRF) and cleaning spatial speckle along true edges (MRF). |
+| **[Random Forest (RF)](https://doi.org/10.1023/A:1010933404324)** | Per-year/per-scene classifier generating raw annual probability maps ([Breiman, 2001](https://doi.org/10.1023/A:1010933404324)). |
+| **[Bidirectional Gated Recurrent Unit (BiGRU)](https://doi.org/10.3115/v1/D14-1179)** | Bidirectional recurrent neural network ([Cho et al., 2014](https://doi.org/10.3115/v1/D14-1179); [Schuster & Paliwal, 1997](https://doi.org/10.1109/78.650093)) reading the entire multi-year trajectory forward and backward simultaneously. |
+| **[Conditional Random Field (CRF)](https://repository.upenn.edu/items/c9aea099-b5c8-4fdd-901c-15b6f889e4a7) / [Markov Random Field (MRF)](https://doi.org/10.1109/TPAMI.1984.4767596)** | Probabilistic graphical models stabilizing temporal trajectories by biome (CRF; [Lafferty et al., 2001](https://repository.upenn.edu/items/c9aea099-b5c8-4fdd-901c-15b6f889e4a7)) and cleaning spatial speckle along true edges (MRF; [Geman & Geman, 1984](https://doi.org/10.1109/TPAMI.1984.4767596)). |
 | **Overall Accuracy (OA), User's Accuracy (UA), Producer's Accuracy (PA), and F1-Score (F1)** | Standard cartographic validation metrics; F1 is the harmonic mean of Precision (UA) and Recall (PA). |
 | **Out-of-Sample (OOS), Out-of-Bag (OOB), and Cross-Validation (CV)** | Strict evaluation protocols ensuring accuracy metrics are measured without spatial or pixel memorization leakage. |
 | **Worldwide Reference System 2 (WRS-2)** | Official Landsat orbital path/row scene grid (~185 × 185 km per scene). |
@@ -79,8 +79,8 @@ The conventional spatio-temporal median filter (`3×3` pixels in space × `5` ye
 ![COHERA 3-Stage Architecture](figures/nb_02_tlmg_tps_3stage_architecture.jpg)
 
 ### Stage 1 — `cohera.tlmg`: Biome-Conditioned Temporal Memory
-- Reads the entire multi-year trajectory (`42` years at 30 m; `6` years at 10 m) using a **2-layer BiGRU + Multi-Head Self-Attention + Biome Linear-Chain CRF**.
-- Uses explicit center-contrast spatial encoders (`Contrast3x3` at 30 m; `DualRing5x5` at 10 m) without raw `(lon, lat)` inputs, plus the clear-observation Reliability Gate on Landsat 30 m.
+- Reads the entire multi-year trajectory (`42` years at 30 m; `6` years at 10 m) using a **2-layer [BiGRU](https://doi.org/10.3115/v1/D14-1179) + [Multi-Head Self-Attention](https://doi.org/10.48550/arXiv.1706.03762) + Biome [Linear-Chain CRF](https://repository.upenn.edu/items/c9aea099-b5c8-4fdd-901c-15b6f889e4a7)**.
+- Uses explicit center-contrast spatial encoders (`Contrast3x3` at 30 m; `DualRing5x5` at 10 m) via a [**Multilayer Perceptron (MLP)**](https://doi.org/10.1038/323533a0) without raw `(lon, lat)` inputs, plus the clear-observation Reliability Gate on Landsat 30 m.
 
 ### Stage 2 — `cohera.guards`: Spatial, Morphological & Temporal Guards
 - **Bilateral Potts-MRF (GPU):** cleans isolated speckle inside homogeneous pastures while stopping immediately at sharp edges in the temporal probability guide.
@@ -103,7 +103,7 @@ The conventional spatio-temporal median filter (`3×3` pixels in space × `5` ye
 
 ---
 
-## 4. Scientific References (23 Peer-Reviewed Articles, Datasets & Official Algorithm Theoretical Basis Documents — ATBDs)
+## 4. Scientific References (30 Peer-Reviewed Articles, Datasets & Official Algorithm Theoretical Basis Documents — ATBDs)
 
 1. **Parente, L. L., Mattos, A. P., Baumann, L., Lopes, V., Silva, E. B., Nogueira, S., Mesquita, V. V., & Ferreira, L. G. (2021).** *Shaping the Brazilian landscape: a process driven by land occupation, large-scale deforestation, and rapid agricultural expansion.* **Research Square**. [DOI: 10.21203/rs.3.rs-819697/v1](https://doi.org/10.21203/rs.3.rs-819697/v1) · Public 85,152-sample dataset: [Zenodo 10.5281/zenodo.5136666](https://doi.org/10.5281/zenodo.5136666)
 2. **Ferreira Jr., L., & Matos, A. P. (2026).** *MapBiomas Land Use and Land Cover — Algorithm Theoretical Basis Document (ATBD) — Collection 11 – Accuracy Assessment Appendix* (Version 1, August 2026). LAPIG / UFG & MapBiomas Network.
@@ -119,12 +119,19 @@ The conventional spatio-temporal median filter (`3×3` pixels in space × `5` ye
 12. **Abercrombie, S. P., & Friedl, M. A. (2016).** *Improving the Consistency of Multitemporal Land Cover Maps Using a Hidden Markov Model.* **IEEE TGRS**, 54(2), 703–713. [DOI: 10.1109/TGRS.2015.2463689](https://doi.org/10.1109/TGRS.2015.2463689)
 13. **Liu, D., & Cai, S. (2012).** *A Spatial-Temporal Modeling Approach to Reconstructing Land-Cover Change Trajectories from Multi-temporal Satellite Imagery.* **Annals of the AAG**, 102(6), 1329–1347. [DOI: 10.1080/00045608.2011.596357](https://doi.org/10.1080/00045608.2011.596357)
 14. **Wehmann, A., & Liu, D. (2015).** *A spatial–temporal contextual Markovian kernel method for multi-temporal land cover mapping.* **ISPRS JPRS**, 107, 77–89. [DOI: 10.1016/j.isprsjprs.2015.04.009](https://doi.org/10.1016/j.isprsjprs.2015.04.009)
-15. **Lafferty, J., McCallum, A., & Pereira, F. C. N. (2001).** *Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data.* **ICML 2001**, pp. 282–289 (Morgan Kaufmann).
-16. **Rußwurm, M., & Körner, M. (2018).** *Multi-Temporal Land Cover Classification with Sequential Recurrent Encoders.* **ISPRS IJGI**, 7(4), 129. [DOI: 10.3390/ijgi7040129](https://doi.org/10.3390/ijgi7040129)
-17. **Rußwurm, M., & Körner, M. (2020).** *Self-attention for raw optical Satellite Time Series Classification.* **ISPRS JPRS**, 169, 421–435. [DOI: 10.1016/j.isprsjprs.2020.06.006](https://doi.org/10.1016/j.isprsjprs.2020.06.006)
-18. **Schindler, K. (2012).** *An Overview and Comparison of Smooth Labeling Methods for Land-Cover Classification.* **IEEE TGRS**, 50(11), 4534–4545. [DOI: 10.1109/TGRS.2012.2192741](https://doi.org/10.1109/TGRS.2012.2192741)
-19. **Frangi, A. F., Niessen, W. J., Vincken, K. L., & Viergever, M. A. (1998).** *Multiscale vessel enhancement filtering.* **MICCAI '98 (LNCS)**, pp. 130–137. [DOI: 10.1007/bfb0056195](https://doi.org/10.1007/bfb0056195)
-20. **Pérez, P., Gangnet, M., & Blake, A. (2003).** *Poisson image editing.* **ACM TOG (SIGGRAPH)**, 22(3), 313–318. [DOI: 10.1145/882262.882269](https://doi.org/10.1145/882262.882269)
-21. **Bhat, P., Zitnick, C. L., Cohen, M. F., & Curless, B. (2010).** *GradientShop: A gradient-domain optimization framework for image and video filtering.* **ACM TOG**, 29(2), 1–14. [DOI: 10.1145/1731047.1731048](https://doi.org/10.1145/1731047.1731048)
-22. **Xia, M., Yao, J., & Gao, Z. Y. (2019).** *A closed-form solution for multi-view color correction with gradient preservation.* **ISPRS JPRS**, 157, 188–200. [DOI: 10.1016/j.isprsjprs.2019.09.004](https://doi.org/10.1016/j.isprsjprs.2019.09.004)
-23. **Li, L., Xia, M., Liu, C., Li, L., Wang, H., & Yao, J. (2020).** *Jointly optimizing global and local color consistency for multiple image mosaicking.* **ISPRS JPRS**, 170, 45–56. [DOI: 10.1016/j.isprsjprs.2020.10.006](https://doi.org/10.1016/j.isprsjprs.2020.10.006)
+15. **Breiman, L. (2001).** *Random Forests.* **Machine Learning**, 45(1), 5–32. [DOI: 10.1023/A:1010933404324](https://doi.org/10.1023/A:1010933404324)
+16. **Rumelhart, D. E., Hinton, G. E., & Williams, R. J. (1986).** *Learning representations by back-propagating errors.* **Nature**, 323(6088), 533–536. [DOI: 10.1038/323533a0](https://doi.org/10.1038/323533a0)
+17. **Schuster, M., & Paliwal, K. K. (1997).** *Bidirectional recurrent neural networks.* **IEEE Transactions on Signal Processing**, 45(11), 2673–2681. [DOI: 10.1109/78.650093](https://doi.org/10.1109/78.650093)
+18. **Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H., & Bengio, Y. (2014).** *Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation.* **EMNLP 2014**, pp. 1724–1734. [DOI: 10.3115/v1/D14-1179](https://doi.org/10.3115/v1/D14-1179)
+19. **Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017).** *Attention Is All You Need.* **NeurIPS**, 30, 5998–6008. [DOI: 10.48550/arXiv.1706.03762](https://doi.org/10.48550/arXiv.1706.03762)
+20. **Lafferty, J., McCallum, A., & Pereira, F. C. N. (2001).** *Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data.* **ICML 2001**, pp. 282–289 (Morgan Kaufmann). [Penn ScholarlyCommons](https://repository.upenn.edu/items/c9aea099-b5c8-4fdd-901c-15b6f889e4a7)
+21. **Geman, S., & Geman, D. (1984).** *Stochastic Relaxation, Gibbs Distributions, and the Bayesian Restoration of Images.* **IEEE TPAMI**, PAMI-6(6), 721–741. [DOI: 10.1109/TPAMI.1984.4767596](https://doi.org/10.1109/TPAMI.1984.4767596)
+22. **Soille, P. (2004).** *Morphological Image Analysis: Principles and Applications* (2nd ed.). Berlin/Heidelberg: Springer. [DOI: 10.1007/978-3-662-05088-0](https://doi.org/10.1007/978-3-662-05088-0)
+23. **Rußwurm, M., & Körner, M. (2018).** *Multi-Temporal Land Cover Classification with Sequential Recurrent Encoders.* **ISPRS IJGI**, 7(4), 129. [DOI: 10.3390/ijgi7040129](https://doi.org/10.3390/ijgi7040129)
+24. **Rußwurm, M., & Körner, M. (2020).** *Self-attention for raw optical Satellite Time Series Classification.* **ISPRS JPRS**, 169, 421–435. [DOI: 10.1016/j.isprsjprs.2020.06.006](https://doi.org/10.1016/j.isprsjprs.2020.06.006)
+25. **Schindler, K. (2012).** *An Overview and Comparison of Smooth Labeling Methods for Land-Cover Classification.* **IEEE TGRS**, 50(11), 4534–4545. [DOI: 10.1109/TGRS.2012.2192741](https://doi.org/10.1109/TGRS.2012.2192741)
+26. **Frangi, A. F., Niessen, W. J., Vincken, K. L., & Viergever, M. A. (1998).** *Multiscale vessel enhancement filtering.* **MICCAI '98 (LNCS)**, pp. 130–137. [DOI: 10.1007/bfb0056195](https://doi.org/10.1007/bfb0056195)
+27. **Pérez, P., Gangnet, M., & Blake, A. (2003).** *Poisson image editing.* **ACM TOG (SIGGRAPH)**, 22(3), 313–318. [DOI: 10.1145/882262.882269](https://doi.org/10.1145/882262.882269)
+28. **Bhat, P., Zitnick, C. L., Cohen, M. F., & Curless, B. (2010).** *GradientShop: A gradient-domain optimization framework for image and video filtering.* **ACM TOG**, 29(2), 1–14. [DOI: 10.1145/1731047.1731048](https://doi.org/10.1145/1731047.1731048)
+29. **Xia, M., Yao, J., & Gao, Z. Y. (2019).** *A closed-form solution for multi-view color correction with gradient preservation.* **ISPRS JPRS**, 157, 188–200. [DOI: 10.1016/j.isprsjprs.2019.09.004](https://doi.org/10.1016/j.isprsjprs.2019.09.004)
+30. **Li, L., Xia, M., Liu, C., Li, L., Wang, H., & Yao, J. (2020).** *Jointly optimizing global and local color consistency for multiple image mosaicking.* **ISPRS JPRS**, 170, 45–56. [DOI: 10.1016/j.isprsjprs.2020.10.006](https://doi.org/10.1016/j.isprsjprs.2020.10.006)

@@ -151,6 +151,8 @@
       line-height: 1.15; margin: 0 0 14px; font-weight: 700;
     }
     .hero p { font-size: 1.04rem; color: #e2e8f0; max-width: 780px; margin: 0 0 24px; }
+    .hero a { color: #5eead4; text-decoration: underline; text-underline-offset: 2px; }
+    .hero a:hover { color: #ccfbf1; }
     .kpi-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px;
     }
@@ -349,7 +351,7 @@
       <a class="toc-link" href="#results">8. National &amp; Cerrado Audit</a>
       <a class="toc-link" href="#rf-gee">9. GEE RF Anti-Road Guidelines</a>
       <a class="toc-link" href="#usage">10. Installation, Python &amp; CLI</a>
-      <a class="toc-link" href="#references">11. References (23 Citations)</a>
+      <a class="toc-link" href="#references">11. References (30 Citations)</a>
     </nav>
 
     <!-- Main Documentation -->
@@ -359,7 +361,7 @@
         <span class="hero-eyebrow">COHERA · Complete Scientific Methodology · Landsat 30 m &amp; Sentinel-2 10 m</span>
         <h1>Contextual Harmonization &amp; Ecological Regularization Architecture (COHERA)</h1>
         <p>
-          A modular 3-stage hybrid framework — comprising <strong>Transition Learning Multidimensional Gap (TLMG</strong>, <code>cohera.tlmg</code>), Spatial, Morphological &amp; Temporal Guards (<code>cohera.guards</code>), and <strong>Tile Probability Seam (TPS</strong>, <code>cohera.tps</code>) — for spatio-temporal probabilistic post-processing and seam harmonization of multi-year satellite land-cover probability cubes. Designed to replace rigid multidimensional median filters (<code>5×3×3</code>), COHERA learns biome-specific ecological transitions, preserves narrow rivers, riparian buffers, and roads directly from satellite time series, eliminates <strong>100% of spurious temporal oscillations</strong>, and removes orbital scene/tile seams via <em>Screened Poisson</em>.
+          A modular 3-stage hybrid framework — comprising <strong>Transition Learning Multidimensional Gap (TLMG</strong>, <code>cohera.tlmg</code>), Spatial, Morphological &amp; Temporal Guards (<code>cohera.guards</code>), and <strong>Tile Probability Seam (TPS</strong>, <code>cohera.tps</code>) — for spatio-temporal probabilistic post-processing and seam harmonization of multi-year satellite land-cover probability cubes. Designed to replace rigid multidimensional median filters (<code>5×3×3</code>), COHERA learns biome-specific ecological transitions, preserves narrow rivers, riparian buffers, and roads directly from satellite time series, eliminates <strong>100% of spurious temporal oscillations</strong>, and removes orbital scene/tile seams via <a href="https://doi.org/10.1145/1731047.1731048" target="_blank" rel="noopener"><em>Screened Poisson</em></a>.
         </p>
         <div class="kpi-grid">
           <div class="kpi">
@@ -385,7 +387,7 @@
       <section id="motivation">
         <h2>1. Motivation &amp; Diagnostics of the Multidimensional Median Filter (<code>5×3×3</code>)</h2>
         <p>
-          In large-scale cloud-based annual land-cover mapping (such as MapBiomas Brazil), raw per-year Random Forest (RF) probability maps suffer from salt-and-pepper noise, cloud-induced data gaps, physically impossible interannual flickering, and artificial discontinuities along orbital scene or chart boundaries classified independently.
+          In large-scale cloud-based annual land-cover mapping (such as MapBiomas Brazil), raw per-year <a href="https://doi.org/10.1023/A:1010933404324" target="_blank" rel="noopener"><strong>Random Forest (RF)</strong></a> probability maps suffer from salt-and-pepper noise, cloud-induced data gaps, physically impossible interannual flickering, and artificial discontinuities along orbital scene or chart boundaries classified independently.
         </p>
         <p>
           The conventional <strong>spatio-temporal median filter</strong> (a fixed <code>3×3</code> spatial by <code>5</code>-year temporal window) exhibits four structural failure modes quantified across Brazil's 42-year archive:
@@ -435,7 +437,7 @@
       <section id="architecture">
         <h2>3. 3-Stage Modular Architecture</h2>
         <p>
-          <strong>COHERA</strong> separates temporal transition learning, spatial/morphological integrity, and cross-tile harmonization into three composable submodules: <code>cohera.tlmg</code> (Stage 1 — <strong>Bidirectional Gated Recurrent Unit (BiGRU)</strong> + Multi-Head Self-Attention + biome-conditioned <strong>Conditional Random Field (CRF)</strong>), <code>cohera.guards</code> (Stage 2 — bilateral <strong>Potts Markov Random Field (MRF)</strong>, linear valley protection, surgical road filtering, and temporal oscillation guards), and <code>cohera.tps</code> (Stage 3, optional and also usable standalone on any per-scene/per-chart probability mosaic via a <strong>Screened Poisson Partial Differential Equation (PDE)</strong>).
+          <strong>COHERA</strong> separates temporal transition learning, spatial/morphological integrity, and cross-tile harmonization into three composable submodules: <code>cohera.tlmg</code> (Stage 1 — <a href="https://doi.org/10.3115/v1/D14-1179" target="_blank" rel="noopener"><strong>Bidirectional Gated Recurrent Unit (BiGRU)</strong></a> [<a href="https://doi.org/10.1109/78.650093" target="_blank" rel="noopener">bidirectional RNN</a>] + <a href="https://doi.org/10.48550/arXiv.1706.03762" target="_blank" rel="noopener"><strong>Multi-Head Self-Attention</strong></a> + biome-conditioned <a href="https://repository.upenn.edu/items/c9aea099-b5c8-4fdd-901c-15b6f889e4a7" target="_blank" rel="noopener"><strong>Conditional Random Field (CRF)</strong></a>), <code>cohera.guards</code> (Stage 2 — bilateral <a href="https://doi.org/10.1109/TPAMI.1984.4767596" target="_blank" rel="noopener"><strong>Potts Markov Random Field (MRF)</strong></a>, linear valley protection, surgical road filtering, and temporal oscillation guards), and <code>cohera.tps</code> (Stage 3, optional and also usable standalone on any per-scene/per-chart probability mosaic via a <a href="https://doi.org/10.1145/1731047.1731048" target="_blank" rel="noopener"><strong>Screened Poisson Partial Differential Equation (PDE)</strong></a> [<a href="https://doi.org/10.1145/882262.882269" target="_blank" rel="noopener">Poisson image editing</a>]).
         </p>
 
         <figure>
@@ -485,7 +487,7 @@ flowchart TD
 
         <h3 id="encoder">4.1. Explicit Center-Contrast Spatial Encoder</h3>
         <p>
-          Rather than applying wide spatial convolutions that dilate pasture across rivers and roads, the encoder separates the center pixel $c_t$ from surrounding context rings and projects the contrast vector through a <strong>Multilayer Perceptron (MLP)</strong>:
+          Rather than applying wide spatial convolutions that dilate pasture across rivers and roads, the encoder separates the center pixel $c_t$ from surrounding context rings and projects the contrast vector through a <a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener"><strong>Multilayer Perceptron (MLP)</strong></a>:
         </p>
         <div class="math-box">
           <div class="eq-label">Landsat 30 m — Contrast3x3SpatialEncoder (90 × 90 m)</div>
@@ -554,7 +556,7 @@ flowchart TD
         </p>
         <ol>
           <li><strong>Persistent Center-Pixel Veto:</strong> any pixel with $G_t < 0.35$ is blocked from being promoted to pasture by the MRF or sieve.</li>
-          <li><strong>Multiscale <em>Frangi Vesselness Filter</em> + <em>Grey Closing Black Top-Hat</em>:</strong> at each scale $\sigma \in \Sigma$, separable Gaussian derivatives on GPU form the Hessian matrix $H_\sigma(G_t)$ with eigenvalues $|\lambda_1| \ge |\lambda_2|$ to isolate dark tubular valleys ($\lambda_1 > 0$):</li>
+          <li><strong>Multiscale <a href="https://doi.org/10.1007/bfb0056195" target="_blank" rel="noopener"><em>Frangi Vesselness Filter</em></a> + <a href="https://doi.org/10.1007/978-3-662-05088-0" target="_blank" rel="noopener"><em>Grey Closing Black Top-Hat</em></a>:</strong> at each scale $\sigma \in \Sigma$, separable Gaussian derivatives on GPU form the Hessian matrix $H_\sigma(G_t)$ with eigenvalues $|\lambda_1| \ge |\lambda_2|$ to isolate dark tubular valleys ($\lambda_1 > 0$):</li>
         </ol>
         <div class="math-box">
           <div class="eq-label">Frangi Vesselness Response &amp; Black Top-Hat Trough Depth</div>
@@ -978,7 +980,7 @@ delta_total, d_pass1, d_pass2 = tps.solve_two_pass_tps(
 
       <!-- 11. References -->
       <section id="references">
-        <h2>11. Scientific References (23 Peer-Reviewed Articles, Datasets &amp; Official Algorithm Theoretical Basis Documents — ATBDs)</h2>
+        <h2>11. Scientific References (30 Peer-Reviewed Articles, Datasets &amp; Official Algorithm Theoretical Basis Documents — ATBDs)</h2>
         <ul class="ref-list">
           <li>
             <span class="ref-tag">85k Validation Dataset &amp; TVI Protocol</span><br />
@@ -1037,8 +1039,36 @@ delta_total, d_pass1, d_pass2 = tps.solve_two_pass_tps(
             <strong>Wehmann, A., &amp; Liu, D. (2015).</strong> A spatial–temporal contextual Markovian kernel method for multi-temporal land cover mapping. <em>ISPRS Journal of Photogrammetry and Remote Sensing</em>, 107, 77–89. <a href="https://doi.org/10.1016/j.isprsjprs.2015.04.009" target="_blank" rel="noopener">DOI: 10.1016/j.isprsjprs.2015.04.009</a>
           </li>
           <li>
-            <span class="ref-tag">Conditional Random Fields</span><br />
-            <strong>Lafferty, J., McCallum, A., &amp; Pereira, F. C. N. (2001).</strong> Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data. <em>Proceedings of ICML 2001</em>, pp. 282–289 (Morgan Kaufmann).
+            <span class="ref-tag">Random Forest (RF)</span><br />
+            <strong>Breiman, L. (2001).</strong> Random Forests. <em>Machine Learning</em>, 45(1), 5–32. <a href="https://doi.org/10.1023/A:1010933404324" target="_blank" rel="noopener">DOI: 10.1023/A:1010933404324</a>
+          </li>
+          <li>
+            <span class="ref-tag">Multilayer Perceptron (MLP)</span><br />
+            <strong>Rumelhart, D. E., Hinton, G. E., &amp; Williams, R. J. (1986).</strong> Learning representations by back-propagating errors. <em>Nature</em>, 323(6088), 533–536. <a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener">DOI: 10.1038/323533a0</a>
+          </li>
+          <li>
+            <span class="ref-tag">Bidirectional Recurrent Neural Networks</span><br />
+            <strong>Schuster, M., &amp; Paliwal, K. K. (1997).</strong> Bidirectional recurrent neural networks. <em>IEEE Transactions on Signal Processing</em>, 45(11), 2673–2681. <a href="https://doi.org/10.1109/78.650093" target="_blank" rel="noopener">DOI: 10.1109/78.650093</a>
+          </li>
+          <li>
+            <span class="ref-tag">Gated Recurrent Unit (GRU / BiGRU)</span><br />
+            <strong>Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H., &amp; Bengio, Y. (2014).</strong> Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation. <em>Proceedings of EMNLP 2014</em>, pp. 1724–1734. <a href="https://doi.org/10.3115/v1/D14-1179" target="_blank" rel="noopener">DOI: 10.3115/v1/D14-1179</a>
+          </li>
+          <li>
+            <span class="ref-tag">Multi-Head Self-Attention</span><br />
+            <strong>Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., &amp; Polosukhin, I. (2017).</strong> Attention Is All You Need. <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, 30, 5998–6008. <a href="https://doi.org/10.48550/arXiv.1706.03762" target="_blank" rel="noopener">DOI: 10.48550/arXiv.1706.03762</a>
+          </li>
+          <li>
+            <span class="ref-tag">Conditional Random Fields (CRF)</span><br />
+            <strong>Lafferty, J., McCallum, A., &amp; Pereira, F. C. N. (2001).</strong> Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data. <em>Proceedings of ICML 2001</em>, pp. 282–289 (Morgan Kaufmann). <a href="https://repository.upenn.edu/items/c9aea099-b5c8-4fdd-901c-15b6f889e4a7" target="_blank" rel="noopener">Penn ScholarlyCommons</a>
+          </li>
+          <li>
+            <span class="ref-tag">Markov Random Fields (MRF / Potts)</span><br />
+            <strong>Geman, S., &amp; Geman, D. (1984).</strong> Stochastic Relaxation, Gibbs Distributions, and the Bayesian Restoration of Images. <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, PAMI-6(6), 721–741. <a href="https://doi.org/10.1109/TPAMI.1984.4767596" target="_blank" rel="noopener">DOI: 10.1109/TPAMI.1984.4767596</a>
+          </li>
+          <li>
+            <span class="ref-tag">Mathematical Morphology &amp; Black Top-Hat</span><br />
+            <strong>Soille, P. (2004).</strong> <em>Morphological Image Analysis: Principles and Applications</em> (2nd ed.). Berlin/Heidelberg: Springer. <a href="https://doi.org/10.1007/978-3-662-05088-0" target="_blank" rel="noopener">DOI: 10.1007/978-3-662-05088-0</a>
           </li>
           <li>
             <span class="ref-tag">Recurrent Optical Time Series</span><br />
