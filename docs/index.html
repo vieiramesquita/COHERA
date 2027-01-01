@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TLMG Filter + TPS — Metodologia Completa | MapBiomas Pastagens</title>
+  <meta name="description" content="Documentação científica e metodologia completa do Transition Learning Multidimensional Gap Filter (TLMG) e do Tile Probability Seam (TPS) para séries temporais Landsat 30 m e Sentinel-2 10 m." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for publication-grade mathematical equations -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+  <!-- Mermaid for architecture diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --sidebar-w: 276px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1f2937;
+      --primary: #2dd4bf;
+      --primary-dark: #14b8a6;
+      --primary-soft: rgba(45, 212, 191, 0.14);
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.14);
+      --code-bg: #030712;
+      --code-fg: #e2e8f0;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+      font-size: 16px;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 60px; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      backdrop-filter: blur(10px);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem;
+      color: var(--text); text-decoration: none; letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      background: var(--primary); color: #fff; font-size: 0.72rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px;
+    }
+    [data-theme="dark"] .brand-badge { color: #042f2e; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+      text-decoration: none; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-dark); color: #fff; }
+    [data-theme="dark"] .btn-primary { color: #042f2e; }
+    .menu-toggle { display: none; }
+
+    /* Layout */
+    .layout {
+      display: flex; max-width: 1440px; margin: 60px auto 0; min-height: calc(100vh - 60px);
+    }
+    .sidebar {
+      width: var(--sidebar-w); flex-shrink: 0;
+      position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto;
+      padding: 24px 18px 36px; border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .sidebar h4 {
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted); margin: 18px 0 8px 10px;
+    }
+    .sidebar h4:first-child { margin-top: 0; }
+    .toc-link {
+      display: block; padding: 6px 10px; border-radius: 7px;
+      font-size: 0.86rem; color: var(--text-muted); text-decoration: none;
+      margin-bottom: 2px; transition: all 0.15s ease;
+    }
+    .toc-link:hover, .toc-link.active {
+      background: var(--primary-soft); color: var(--primary); font-weight: 600;
+    }
+    .toc-sub { padding-left: 22px; font-size: 0.82rem; }
+
+    .main {
+      flex: 1; min-width: 0; padding: 36px 48px 96px; max-width: 1060px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 48%, #0f172a 100%);
+      color: #f8fafc; border-radius: 18px; padding: 40px 42px; margin-bottom: 34px;
+      box-shadow: var(--shadow); position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: ""; position: absolute; right: -80px; top: -80px; width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(45,212,191,0.22), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; background: rgba(255,255,255,0.14);
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-family: 'Newsreader', Georgia, serif; font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+      line-height: 1.15; margin: 0 0 14px; font-weight: 700;
+    }
+    .hero p { font-size: 1.04rem; color: #e2e8f0; max-width: 780px; margin: 0 0 24px; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px;
+    }
+    .kpi {
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px; padding: 14px 16px; backdrop-filter: blur(6px);
+    }
+    .kpi-val { font-size: 1.48rem; font-weight: 800; color: #5eead4; line-height: 1.2; }
+    .kpi-lbl { font-size: 0.78rem; color: #cbd5e1; margin-top: 4px; }
+
+    /* Sections & Typography */
+    section { margin-bottom: 54px; scroll-margin-top: 78px; }
+    h2 {
+      font-family: 'Newsreader', Georgia, serif; font-size: 1.8rem; font-weight: 700;
+      margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--border);
+      letter-spacing: -0.015em;
+    }
+    h3 { font-size: 1.2rem; font-weight: 700; margin: 28px 0 10px; color: var(--primary); }
+    h4 { font-size: 1.0rem; font-weight: 700; margin: 20px 0 8px; }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    a { color: var(--primary); }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid var(--primary); background: var(--surface);
+      border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 16px 20px; border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 18px 0 22px; box-shadow: var(--shadow);
+    }
+    .callout-warn { border-left-color: var(--accent); background: var(--accent-soft); }
+    .callout strong.title { display: block; margin-bottom: 4px; font-size: 0.94rem; }
+
+    /* Cards grid */
+    .cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin: 18px 0 22px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px 22px; box-shadow: var(--shadow);
+    }
+    .card h4 { margin-top: 0; color: var(--primary); }
+
+    /* Math block */
+    .math-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 22px; margin: 16px 0 20px; overflow-x: auto; box-shadow: var(--shadow);
+    }
+    .math-box .eq-label {
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-muted); margin-bottom: 6px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 18px 0 24px; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+    th, td { padding: 10px 13px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+    tr.highlight td { background: var(--primary-soft); font-weight: 600; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Figures */
+    figure {
+      margin: 22px 0 28px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+    }
+    figure img {
+      width: 100%; height: auto; border-radius: 8px; display: block; cursor: zoom-in;
+      transition: transform 0.18s ease;
+    }
+    figure img:hover { opacity: 0.96; }
+    figcaption {
+      margin-top: 10px; font-size: 0.86rem; color: var(--text-muted); line-height: 1.5;
+    }
+
+    /* Mermaid box */
+    .mermaid-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; margin: 20px 0 26px; overflow-x: auto; box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    /* Code */
+    code {
+      font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.86em;
+      background: var(--surface-alt); padding: 2px 6px; border-radius: 5px;
+    }
+    pre {
+      background: var(--code-bg); color: var(--code-fg); padding: 18px 20px;
+      border-radius: var(--radius); overflow-x: auto; font-size: 0.85rem; line-height: 1.6;
+      margin: 14px 0 20px; box-shadow: var(--shadow);
+    }
+    pre code { background: transparent; padding: 0; color: inherit; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); font-weight: 600; font-size: 0.86rem;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    [data-theme="dark"] .tab-btn.active { color: #042f2e; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* References */
+    .ref-list { list-style: none; padding-left: 0; }
+    .ref-list li {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 10px; font-size: 0.88rem;
+    }
+    .ref-tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: var(--primary-soft); color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(2, 6, 23, 0.92); align-items: center; justify-content: center;
+      padding: 24px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+
+    footer {
+      border-top: 1px solid var(--border); padding-top: 24px; margin-top: 48px;
+      font-size: 0.86rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .menu-toggle { display: inline-flex; }
+      .sidebar {
+        position: fixed; left: -100%; top: 60px; bottom: 0; z-index: 35;
+        transition: left 0.2s ease; box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+      }
+      .sidebar.open { left: 0; }
+      .main { padding: 24px 18px 72px; }
+      .hero { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <a class="brand" href="#topo">
+      <span>🛰️ TLMG Filter + TPS</span>
+      <span class="brand-badge">v1.0.1</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="btn menu-toggle" id="menuBtn" aria-label="Abrir navegação">☰ Índice</button>
+      <button class="btn" id="themeBtn" aria-label="Alternar tema">🌙 Tema</button>
+      <a class="btn btn-primary" href="https://github.com/vieiramesquita/TLMG_filter" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <nav class="sidebar" id="sidebar" aria-label="Sumário da Metodologia">
+      <h4>Visão Geral</h4>
+      <a class="toc-link" href="#motivacao">1. Motivação &amp; Diagnóstico</a>
+      <a class="toc-link" href="#dados">2. Protocolo de Dados &amp; Validação</a>
+      <a class="toc-link" href="#arquitetura">3. Arquitetura em 3 Etapas</a>
+
+      <h4>Metodologia Matemática</h4>
+      <a class="toc-link" href="#etapa1">4. Etapa 1 — TLMG (BiGRU + CRF)</a>
+      <a class="toc-link toc-sub" href="#codificador">Codificador Espacial (3×3 / DualRing)</a>
+      <a class="toc-link toc-sub" href="#portao-nuvens">Portão de Confiabilidade (n_obs)</a>
+      <a class="toc-link toc-sub" href="#crf-bioma">Linear-Chain CRF por Bioma</a>
+
+      <a class="toc-link" href="#etapa2">5. Etapa 2 — Guardas Espaço-Temporais</a>
+      <a class="toc-link toc-sub" href="#mrf">Potts-MRF Bilateral</a>
+      <a class="toc-link toc-sub" href="#frangi">Frangi Vesselness + Top-Hat</a>
+      <a class="toc-link toc-sub" href="#filamento-v2">Filamento v2 Anti-Estradas (10 m)</a>
+      <a class="toc-link toc-sub" href="#zero-osc">Zero Oscilações Temporais</a>
+
+      <a class="toc-link" href="#etapa3">6. Etapa 3 — TPS (Screened Poisson)</a>
+      <a class="toc-link toc-sub" href="#tps-jensen">Mediana Log-Odds vs. Jensen</a>
+      <a class="toc-link toc-sub" href="#tps-edp">EDP Screened Poisson 2×</a>
+      <a class="toc-link toc-sub" href="#tps-guardas">Step-vs-Slope &amp; Mesmo-Uso</a>
+
+      <h4>Resultados &amp; Uso</h4>
+      <a class="toc-link" href="#presets">7. Presets (L30 vs. S2-10m)</a>
+      <a class="toc-link" href="#resultados">8. Auditoria Nacional &amp; Cerrado</a>
+      <a class="toc-link" href="#rf-gee">9. Diretrizes RF GEE Anti-Estradas</a>
+      <a class="toc-link" href="#uso">10. Instalação, Python &amp; CLI</a>
+      <a class="toc-link" href="#referencias">11. Referências (16 DOIs)</a>
+    </nav>
+
+    <!-- Main Documentation -->
+    <main class="main" id="topo">
+      <!-- Hero -->
+      <div class="hero">
+        <span class="hero-eyebrow">Metodologia Científica Completa · Landsat 30 m &amp; Sentinel-2 10 m</span>
+        <h1>Transition Learning Multidimensional Gap Filter (TLMG) + Tile Probability Seam (TPS)</h1>
+        <p>
+          Framework híbrido espaço-temporal de pós-processamento probabilístico para séries multianuais de cobertura e uso da terra em larga escala, projetado para superar o filtro multidimensional de mediana (<code>5×3×3</code>): aprende transições ecológicas reais por bioma, preserva rios estreitos, APPs e rodovias exclusivamente a partir dos sinais do satélite, elimina <strong>100% das oscilações temporais espúrias</strong> e remove costuras entre cenas/cartas orbitais via <em>Screened Poisson</em>.
+        </p>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val">82,88% <small style="font-size:.65em">(+2,34 pp)</small></div>
+            <div class="kpi-lbl">F1 Pastagem Brasil 30 m (42 anos, 85k)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">+59% <small style="font-size:.65em">relativo</small></div>
+            <div class="kpi-lbl">Detecção de Novas Pastagens 0→1 (41,61% vs 26,17%)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">93,16% OA · 94,51% UA</div>
+            <div class="kpi-lbl">Sentinel-2 10 m Cerrado v2_noroads (OOS-10m)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">0 / 0 / 0 / 0</div>
+            <div class="kpi-lbl">Oscilações 010, 101, 11011, 110011, 1100011</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. Motivação -->
+      <section id="motivacao">
+        <h2>1. Motivação &amp; Diagnóstico do Filtro de Mediana (<code>5×3×3</code>)</h2>
+        <p>
+          No mapeamento anual em nuvem de pastagens do Brasil (como no MapBiomas), mapas probabilísticos brutos (<code>1-RAW</code>) gerados ano a ano por <em>Random Forest</em> (RF) sofrem com ruído sal-e-pimenta (<em>salt-and-pepper</em>), lacunas por cobertura de nuvens, oscilações interanuais fisicamente impossíveis e descontinuidades entre cenas/cartas orbitais classificadas separadamente.
+        </p>
+        <p>
+          O filtro tradicional de <strong>mediana espaço-temporal</strong> (janela rígida de <code>3×3</code> pixels no espaço × <code>5</code> anos no tempo) apresenta quatro limitações estruturais medidas diretamente na série histórica brasileira:
+        </p>
+        <div class="cards-2">
+          <div class="card">
+            <h4>1. Apagamento de Feições Lineares em 30 m</h4>
+            <p>Em imagens Landsat de 30 m, uma janela <code>3×3</code> cobre <code>90 × 90 m</code>. Um córrego com sua mata ciliar estreita (Área de Preservação Permanente — APP) ou uma rodovia rural ocupa apenas 3 dos 9 pixels, perde a votação por <code>6 × 3</code> e é engolido pela pastagem. (Em Sentinel-2 de 10 m o efeito espacial <code>3×3</code> é menor, mas carreadores e anéis de pivô continuam sendo confundidos pelo RF.)</p>
+          </div>
+          <div class="card">
+            <h4>2. Atraso Sistemático em Mudanças Reais</h4>
+            <p>Por exigir maioria em 5 anos com pesos idênticos, a mediana atrasa de 1 a 2 anos o registro de novas pastagens (<code>0→1</code>) e de conversões para agricultura ou regeneração (<code>1→0</code>), acertando apenas <code>26,17%</code> das entradas reais (±1 ano) no Brasil.</p>
+          </div>
+          <div class="card">
+            <h4>3. Cegueira a Nuvens e Biomas</h4>
+            <p>Trata um ano com zero observações úteis livres de nuvem na Amazônia (onde o erro do <code>1-RAW</code> sobe para <code>14,33%</code>) com o mesmo peso de um ano limpo no Cerrado, e impõe a mesma regra rígida sobre todos os 6 biomas brasileiros.</p>
+          </div>
+          <div class="card">
+            <h4>4. Oscilações Espúrias e Costuras de Cenas</h4>
+            <p>A mediana ainda deixa milhares de pulsos espúrios de 1 ano (<code>3.155</code> eventos <code>010</code> e <code>2.758</code> eventos <code>101</code> nos pontos de validação) e congela degraus artificiais nas divisas das cenas WRS-2 (Nordeste e Pantanal) e cartas IBGE 1:250k.</p>
+          </div>
+        </div>
+
+        <figure>
+          <img src="figures/nb_01_median_vs_tlmg_analogy.jpg" alt="Comparação conceitual entre o filtro de mediana 5x3x3 e o TLMG em Landsat 30 m" loading="lazy" />
+          <figcaption><strong>Figura 1.</strong> Comparação conceitual entre o cubo rígido da mediana <code>5×3×3</code> (que apaga córregos/APPs e atrasa transições em Landsat 30 m) e o novo framework probabilístico <strong>TLMG + TPS</strong>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- 2. Protocolo de Dados -->
+      <section id="dados">
+        <h2>2. Protocolo de Dados, Validação &amp; Descobertas Empíricas</h2>
+        <p>
+          Cada módulo da arquitetura foi motivado por auditorias estatísticas rigorosas sobre os conjuntos de referência do Laboratório de Processamento de Imagens e Geoprocessamento (LAPIG / MapBiomas):
+        </p>
+        <ul>
+          <li><strong>Amostras de Validação (<code>85k</code> — <code>pontos_85k_original.gpkg</code>):</strong> 85.152 <em>amostras aleatórias estratificadas interpretadas visualmente por 3 especialistas em imagens Landsat e consolidadas por um supervisor</em> (1985–2024), ponderadas pelo peso amostral oficial <code>PESO_AMOS</code> seguindo Olofsson et al. (2014).</li>
+          <li><strong>Heterogeneidade Bioma-Tempo &amp; Suficiência Amostral:</strong> teste qui-quadrado confirmou forte variação espacial das taxas de transição entre biomas ($\chi^2 = 1.879, p \approx 0$) e temporal entre décadas (razão entrada/saída caiu de <code>3,27×</code> em 1985–95 para <code>0,65×</code> em 2005–15). Pelo critério multinomial de Thompson (1987), são necessários $N_{\text{eff}} \ge 510$ por estrato e $\ge 25\text{–}30$ eventos por transição rara — motivando o uso de <em>Empirical Bayes</em> ancorado em priors ecológicos (<code>configs/expert_priors.yaml</code>) para Pampa e Pantanal.</li>
+          <li><strong>Unificação da Classe Pastagem &amp; Concessão <code>FORMAÇÃO CAMPESTRE</code>:</strong> pastagem plantada e natural são tratadas como classe unificada (<code>1</code>). No <strong>Pampa</strong>, pontos de <code>FORMAÇÃO CAMPESTRE</code> correspondem à matriz pastoril (49.918 ponto-anos) e são mapeados diretamente como <code>y = 1</code>; nos outros 5 biomas, onde o mapa classifica Pastagem (<code>pred = 1</code>) e a referência <code>85k</code> indica <code>FORMAÇÃO CAMPESTRE</code>, contabiliza-se como acerto (<code>TP</code>), preservando <code>TN</code> quando <code>pred = 0</code>.</li>
+          <li><strong>Quantização <code>uint8</code> Validada:</strong> a conversão dos rasters <code>1-RAW</code> de <code>Int32 (0..10000)</code> para byte <code>uint8 (0..100, NoData=255)</code> reduz ~10× o volume em disco com apenas <code>0,24%</code> de divergência média e zero perda de F1.</li>
+          <li><strong>Recorte pelo Limite Útil da Cena (<code>n_obs</code> de 24 meses):</strong> espelhando a lógica de mosaicos de 24 meses (<code>gee_featurespace_toolkit</code>) recortada pela grade útil <code>LANDSAT_GRID_V3_PASTURE</code> (381 cenas WRS-2), eliminou-se a inflação artificial de <code>1,326×</code> causada pela sobreposição lateral (<em>sidelap</em>), expondo 9.288 ponto-anos com zero observações úteis.</li>
+          <li><strong>Protocolo Imparcial OOS-10m no Sentinel-2 (Eliminação de Vazamento do RF):</strong> na auditoria do produto Sentinel-2 10 m (176 cartas IBGE, 2020–2025), descobrimos dois fatos críticos: (1) dentro das 176 cartas, o valor <code>0</code> representa <strong>probabilidade real 0%</strong> (taxa verdadeira de pastagem = <code>0,000%</code> em 9.926 ponto-anos), não <code>NoData</code>; (2) o RF original (com <code>minLeafPopulation=1</code> + <code>getLatLong</code>) memorizou exatamente o pixel central 10 m <code>(row, col)</code> dos pontos <code>85k</code> (<code>F1 = 95,56%</code> em 0 m vs. <code>86,70%</code> a 10 m) e <code>64k</code> (<code>95,17%</code> vs. <code>85,09%</code>). Por isso, todo o treinamento e auditoria do <code>TLMG-S2</code> utilizam patches <strong>100% fora-da-amostra deslocados em 10 m <code>(row, col+1)</code> com <em>inpainting</em> do pixel memorizado</strong>, bloqueados espacialmente por carta IBGE 1:250k.</li>
+        </ul>
+      </section>
+
+      <!-- 3. Arquitetura -->
+      <section id="arquitetura">
+        <h2>3. Visão Geral da Arquitetura em 3 Etapas</h2>
+        <p>
+          O sistema separa responsabilidades em três estágios modulares e complementares. O submódulo <strong>TPS (<em>Tile Probability Seam</em>)</strong> opera como <strong>Etapa 3 opcional</strong> do <code>TLMG_filter</code> e também como biblioteca <em>standalone</em> aplicável a qualquer mosaico probabilístico cena-a-cena.
+        </p>
+
+        <figure>
+          <img src="figures/nb_02_tlmg_tps_3stage_architecture.jpg" alt="Arquitetura do sistema TLMG + TPS em 3 etapas" loading="lazy" />
+          <figcaption><strong>Figura 2.</strong> Visão intuitiva das três etapas integradas do pipeline <strong>TLMG + TPS</strong>.</figcaption>
+        </figure>
+
+        <div class="mermaid-box">
+          <div class="mermaid">
+flowchart TD
+    subgraph IN["Entradas Anuais (uint8 0–100)"]
+        direction LR
+        A["Probabilidade Bruta RF\n(1-RAW / mainApp)"]
+        B["Imagens Livres de Nuvem\n(n_obs útil 24m · Landsat)"]
+        C["Bioma IBGE + Limiar Regional\n(class_adjustment)"]
+        D["Amostras 85k + Priors\n(expert_priors.yaml)"]
+    end
+
+    subgraph E1["Etapa 1 — TLMG: Memória Temporal Probabilística por Bioma"]
+        direction LR
+        E1a["Codificador Espacial\nContrast3x3 (30m) ou DualRing5x5 (10m)"] --> E1b["Portão de Confiabilidade\n(n_obs + sensor)"] --> E1c["BiGRU (2 camadas)\n+ Multi-Head Self-Attention"] --> E1d["Linear-Chain CRF por Bioma\n(Marginal Posterior 0–100)"]
+    end
+
+    subgraph E2["Etapa 2 — Guardas Espaço-Temporais (100% Temporais)"]
+        direction LR
+        E2a["Potts-MRF Bilateral\n(guiado por raw_tmed)"] --> E2b["Veto Central (<0,35)\n+ Frangi Vesselness + Top-Hat"] --> E2c["Sieve Guardado\n+ Filamento v2 (10m)"]
+    end
+
+    subgraph E3["Etapa 3 (Opcional / Standalone) — TPS + Zero Oscilações"]
+        direction LR
+        E3a["Mediana Log-Odds nas Divisas\n+ Step-vs-Slope + Mesmo-Uso"] --> E3b["Screened Poisson 2×\n(L ≈ 20–22 km · Zero Borramento)"] --> E3c["Zero Oscilações Estrito\n(010, 101, 11011, 110011, 1100011 = 0)"]
+    end
+
+    OUT["Produtos Finais Versionados\nGeoTIFFs Binários (gdaladdo 2 4 8) + Probabilidade Calibrada (0–100)"]
+
+    IN --> E1 --> E2 --> E3 --> OUT
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Etapa 1 -->
+      <section id="etapa1">
+        <h2>4. Etapa 1 — TLMG: Aprendizado Profundo + Linear-Chain CRF por Bioma</h2>
+        <p>
+          A Etapa 1 (implementada em <code>tlmg_filter/models.py</code> como <code>TLMG_L30_BiGRU_CRF</code> e <code>TLMG_S2_BiGRU_CRF</code>) modela a probabilidade posterior da série completa de cada pixel como uma correção residual sobre o log-odds bruto do <em>Random Forest</em>, sem nunca receber coordenadas geográficas <code>(lon, lat)</code> cruas (prevenindo memorização espacial).
+        </p>
+
+        <h3 id="codificador">4.1. Codificador Espacial com Contraste Central Explícito</h3>
+        <p>
+          Em vez de aplicar convoluções amplas que dilatam pastagem sobre rios e estradas, o codificador separa explicitamente o valor do pixel central $c_t$ do contexto da vizinhança:
+        </p>
+        <div class="math-box">
+          <div class="eq-label">Landsat 30 m — Contrast3x3SpatialEncoder (90 × 90 m)</div>
+          $$\mathbf{z}^{\text{L30}}_t = \mathrm{MLP}\Big(\big[\,p^{\text{raw}}_{t,\text{centro}},\;\bar{p}_{3\times 3},\;p^{\text{raw}}_{t,\text{centro}} - \bar{p}_{3\times 3},\;\min_{3\times 3} p,\;\max_{3\times 3} p,\;\sigma_{3\times 3}(p),\;\text{valid}_t\,\big]\Big)$$
+        </div>
+        <div class="math-box">
+          <div class="eq-label">Sentinel-2 10 m — DualRing5x5SpatialEncoder (Anel Interno 30 m + Anel Externo 50 m)</div>
+          $$\mathbf{z}^{\text{S2}}_t = \mathrm{MLP}\Big(\big[\,c_t,\;\bar{r}_1,\;c_t - \bar{r}_1,\;\sigma(r_1),\;\bar{r}_2,\;c_t - \bar{r}_2,\;\bar{r}_1 - \bar{r}_2,\;\min_{5\times 5},\;\max_{5\times 5}\,\big]\Big)$$
+        </div>
+        <p>
+          O termo explícito de contraste $(c_t - \bar{r}_1)$ permite que a rede reconheça imediatamente um vale linear escuro (rio, APP ou estrada) mesmo quando cercado por 8 pixels de pastagem com alta probabilidade.
+        </p>
+
+        <h3 id="portao-nuvens">4.2. Portão de Confiabilidade de Observações (<code>ObservationReliabilityGate</code>)</h3>
+        <p>
+          Na série histórica Landsat 30 m, cada ano $t$ carrega a contagem útil de pixels livres de nuvem em janela de 24 meses ($n_{\text{obs},t}$, recortada pela grade <code>TILE_G</code>) e o indicador de sensor (Landsat 5, 7, 8/9). O portão modula dinamicamente a confiança da emissão bruta:
+        </p>
+        <div class="math-box">
+          <div class="eq-label">Modulação por Disponibilidade de Observações</div>
+          $$g_t = \sigma\!\Big(W_g\,\big[\log(1 + n_{\text{obs},t}),\;\mathbb{I}(n_{\text{obs},t}=0),\;\mathbf{e}_{\text{sensor}}(t)\big] + b_g\Big) \in (0, 1)$$
+          $$\tilde{\ell}_t = g_t \cdot \mathrm{logit}\!\big(\mathrm{clip}(p^{\text{raw}}_t, \varepsilon, 1-\varepsilon)\big)$$
+        </div>
+        <p>
+          Em anos severamente nublados (<code>0–4</code> observações úteis), o portão reduz $g_t$, fazendo o modelo apoiar-se na memória temporal dos anos limpos adjacentes — produzindo ganho auditado de <strong><code>+6,96 pp</code> de F1</strong> sobre a mediana <code>5×3×3</code> nesses estratos.
+        </p>
+
+        <h3 id="crf-bioma">4.3. BiGRU + Self-Attention + Linear-Chain CRF Condicionado por Bioma</h3>
+        <p>
+          A sequência codificada $\{\mathbf{h}_t\}_{t=1}^T$ atravessa uma <strong>BiGRU de 2 camadas</strong> (lendo o histórico nos sentidos passado→futuro e futuro→passado) seguida de <strong>Multi-Head Self-Attention</strong> temporal para capturar tendências de longo prazo. A cabeça neural produz um refinamento residual $\Delta\psi_t(y_t)$ somado ao potencial base $\tilde{\ell}_t$ e ajustado pelo limiar regional <code>adj_thr</code>.
+        </p>
+        <p>
+          A distribuição conjunta da trajetória binária $\mathbf{y} = (y_1, \dots, y_T) \in \{0,1\}^T$ condicionada ao bioma $b \in \{1..6\}$ é modelada por um <strong>Campo Aleatório Condicional de Cadeia Linear (<em>Linear-Chain CRF</em>)</strong>:
+        </p>
+        <div class="math-box">
+          <div class="eq-label">Energia e Posterior Marginal do BiomeLinearChainCRF</div>
+          $$P(\mathbf{y} \mid \mathbf{x}, b) = \frac{1}{Z(\mathbf{x}, b)} \exp\!\left(\sum_{t=1}^{T} \psi_t(y_t \mid \mathbf{x}) + \sum_{t=2}^{T} A_b(y_{t-1}, y_t)\right)$$
+          $$A_b = A^{\text{prior}}_b + \Delta A_b,\qquad \hat{p}^{\text{TLMG}}_t = P(y_t = 1 \mid \mathbf{x}, b) = \frac{\alpha_t(1)\,\beta_t(1)}{Z(\mathbf{x}, b)}$$
+        </div>
+        <p>
+          A matriz de transição $A_b \in \mathbb{R}^{2\times 2}$ é inicializada com priors ecológicos por bioma (<em>Empirical Bayes</em> em <code>configs/expert_priors.yaml</code>) e regularizada contra desvios espúrios em biomas com poucos eventos raros. Na inferência, utilizamos a <strong>probabilidade posterior marginal exata</strong> (via algoritmo <em>Forward-Backward</em> em log-espaço), exportada como GeoTIFF calibrado <code>uint8 (0–100)</code> — preservando incerteza contínua para acoplamento com alertas do MapBiomas Alerta e com o módulo <code>TPS</code>.
+        </p>
+      </section>
+
+      <!-- 5. Etapa 2 -->
+      <section id="etapa2">
+        <h2>5. Etapa 2 — Guardas Espaço-Temporais &amp; Filtro Anti-Estradas</h2>
+        <p>
+          Para eliminar ruído espacial remanescente sem violar limites de lavouras, matas ciliares ou rodovias, a Etapa 2 combina quatro mecanismos baseados exclusivamente na própria série temporal de satélite (<code>tlmg_filter/postproc.py</code>). Bases vetoriais externas estáticas sem referência temporal (como o <em>OpenStreetMap</em> — OSM) <strong>não foram utilizadas</strong> na produção, justamente para evitar viés temporal retroativo em fronteiras agrícolas e áreas não consolidadas.
+        </p>
+
+        <h3 id="mrf">5.1. Potts-MRF Bilateral Guiado por Bordas (GPU)</h3>
+        <p>
+          O ruído <em>salt-and-pepper</em> dentro de pastagens contínuas é limpo por $K$ iterações de <em>Mean-Field</em> de um Campo Aleatório de Markov (<em>Potts-MRF</em>) cujos pesos de acoplamento entre vizinhos 8-conectados decaem exponencialmente diante de degraus reais no campo guia temporal $G$ (<code>raw_tmed5</code> em 30 m ou <code>raw_tmed3</code> em 10 m):
+        </p>
+        <div class="math-box">
+          <div class="eq-label">Atualização Mean-Field do Potts-MRF Bilateral</div>
+          $$u_i^{(k+1)} = u_i^{(k)} + \beta\,\frac{\sum_{j \in \mathcal{N}_8(i)} w_{ij}\,\tanh\!\big(u_j^{(k)}\big)}{\sum_{j \in \mathcal{N}_8(i)} w_{ij} + \epsilon},\qquad w_{ij} = \exp\!\left(-\frac{(G_i - G_j)^2}{2\sigma^2}\right)$$
+        </div>
+        <p>
+          Se os pixels $i$ e $j$ pertencem a lados opostos de uma cerca de lavoura ou mata ciliar ($|G_i - G_j| \gg \sigma$), o peso $w_{ij} \to 0$, interrompendo instantaneamente o sangramento espacial.
+        </p>
+
+        <h3 id="frangi">5.2. Veto Central + Guarda Linear Temporal (<em>Frangi Vesselness</em> + <em>Black Top-Hat</em>)</h3>
+        <p>
+          Para proteger rios estreitos, APPs e rodovias (1 a 3 pixels) diretamente dos dados de satélite, aplicamos dois vetos complementares sobre a mediana temporal do <code>1-RAW</code> ($G_t$):
+        </p>
+        <ol>
+          <li><strong>Veto Persistente do Pixel Central:</strong> qualquer pixel com $G_t < 0{,}35$ não pode ser promovido a pastagem pelo MRF ou pelo <em>sieve</em>.</li>
+          <li><strong>Detector Multiescala <em>Frangi Vesselness Filter</em> + <em>Grey Closing Black Top-Hat</em>:</strong> em cada escala $\sigma \in \Sigma$, calcula-se a matriz Hessiana $H_\sigma(G_t)$ por derivadas Gaussianas separáveis na GPU, extraindo seus autovalores ordenados $|\lambda_1| \ge |\lambda_2|$ para detectar vales tubulares escuros ($\lambda_1 > 0$):</li>
+        </ol>
+        <div class="math-box">
+          <div class="eq-label">Resposta Frangi Vesselness + Profundidade Black Top-Hat</div>
+          $$\mathcal{V}(G_t) = \max_{\sigma \in \Sigma}\;\mathbb{I}(\lambda_1 > 0)\,\exp\!\left(-\frac{\mathcal{R}_B^2}{2\alpha^2}\right)\left(1 - \exp\!\left(-\frac{S^2}{2\gamma^2}\right)\right),\quad \mathcal{R}_B = \frac{|\lambda_2|}{|\lambda_1|},\quad S = \sqrt{\lambda_1^2 + \lambda_2^2}$$
+          $$\mathrm{TopHat}_k(G_t) = \mathrm{Closing}_k(G_t) - G_t$$
+        </div>
+        <p>
+          Pixels marcados como vales lineares fortes/fracos são validados por <strong>persistência temporal consecutiva</strong> ($\ge 3$ anos no Landsat 30 m; $\ge 2$ anos no Sentinel-2 10 m) e conectados por histerese 8-conectada — removendo 100% do risco de viés retroativo no passado (uma estrada construída em 2018 só existe no mapa a partir de 2018). Na sequência, aplica-se o <strong>Crivo (<em>Sieve</em>) 8-conectado Guardado</strong> (<code>6 px ≈ 0,54 ha</code> em 30 m, alinhado à regra <code>0-1-tra-2</code> da Col. 11; <code>50 px</code> remoção / <code>20 px</code> preenchimento em 10 m), que <strong>jamais preenche pixels vetados</strong>.
+        </p>
+
+        <div class="cards-2">
+          <figure style="margin:0;">
+            <img src="figures/nb_04_frangi_medicina_para_satelite.jpg" alt="Analogia do Frangi Vesselness Filter da angiografia médica aos rios e estradas em 30 m" loading="lazy" />
+            <figcaption><strong>Figura 3.</strong> Origem do <em>Frangi Vesselness Filter</em> (1998): da detecção de vasos sanguíneos em angiografia renal à preservação temporal de rios, APPs e rodovias em imagens orbitais.</figcaption>
+          </figure>
+          <figure style="margin:0;">
+            <img src="figures/fig_l30_pilots.jpg" alt="Validação visual em 30 m nos 4 pilotos críticos" loading="lazy" />
+            <figcaption><strong>Figura 4.</strong> Prova visual em Landsat 30 m nos 4 pilotos críticos (Amazônia, Cerrado agrícola, Rio Vermelho e Mata Atlântica): preservação nítida de rios, APPs e estradas a partir da série temporal.</figcaption>
+          </figure>
+        </div>
+
+        <h3 id="filamento-v2">5.3. Filtro Cirúrgico Filamento-Apenas v2 (Sentinel-2 10 m)</h3>
+        <p>
+          Em resolução de <strong>10 m</strong>, carreadores internos de fazendas, acostamentos lateríticos e anéis de pivô central aparecem como filamentos delgados (10–30 m de largura) frequentemente classificados como pastagem pelo RF pixel-a-pixel. Um filtro morfológico ingênuo (<em>Thin-Ribbon v1</em>) sofreu perda colateral em quinas de pastos e relevo acidentado (<code>F1 -3,12 pp</code> no <em>stress test</em> de 6 paisagens).
+        </p>
+        <p>
+          Invertemos a lógica criando o <strong>Filamento v2-Balanceado</strong> (<code>surgical_filament_road_filter_v2</code>): <strong>mantém-se 100% da pastagem intacta</strong>, removendo exclusivamente filamentos isolados que passem simultaneamente por <strong>cinco travas geométricas e radiométricas</strong>:
+        </p>
+        <div class="math-box">
+          <div class="eq-label">Definição Exata em Disco + 5 Travas Cirúrgicas (Filamento v2-Balanceado)</div>
+          $$C = B \ominus D_{r < 2{,}5},\qquad R = \mathrm{Prop}_8\!\big(C,\; B \cap (C \oplus D_{r \le 3{,}0})\big),\qquad F = B \setminus R$$
+          $$\text{Remover componente } k \subset F \iff \begin{cases}
+            \mathrm{diag\_span}(k) \ge 12\text{ px } (120\text{ m}) \\
+            w_{\text{eff}}(k) = \dfrac{2A_k}{P_k} \le 3{,}4\text{ px } (34\text{ m}) \\
+            \mathrm{iso}(k) = \dfrac{P_k^2}{4\pi A_k} \ge 5{,}5 \;\;\lor\;\; \mathrm{diag\_span}(k) \ge 20\text{ px} \\
+            \mathrm{median}\big(G_t[k]\big) < 0{,}80
+          \end{cases}$$
+        </div>
+        <p>
+          <strong>Otimização Exata 21× em Produção:</strong> substituímos as duas transformadas de distância Euclidianas (<code>scipy.ndimage.distance_transform_edt</code>) pela identidade matemática exata com discos discretos em OpenCV ($dx^2+dy^2 < 6{,}25$ para erosão `5×5` e $dx^2+dy^2 \le 9{,}0$ para dilatação `7×7`) + <code>connectedComponentsWithStats</code> vetorizado — verificando <strong><code>diff = 0</code> pixels em 17,3 milhões de pixels</strong> (100% bit-a-bit idêntico) com aceleração de <strong>21,6× na CPU</strong>. Em produção nos 6 anos do Cerrado S2 (2020–2025), o filtro removeu <strong><code>559,96M</code> pixels</strong> de estradas/pivôs com impacto mínimo de <code>0,04%</code> em matrizes pecuárias densas e <strong>elevou</strong> a acurácia tanto nos <code>85k</code> (<code>UA +0,42 pp</code>) quanto nos <code>64k</code> independentes.
+        </p>
+
+        <figure>
+          <img src="figures/fig_s2_filament_v2_6regions.jpg" alt="Stress test do Filamento v2-Balanceado em 6 paisagens do Cerrado em 10 m" loading="lazy" />
+          <figcaption><strong>Figura 5.</strong> <em>Stress test</em> em 6 paisagens contrastantes do Cerrado (Sentinel-2 10 m): remoção cirúrgica de rodovias, carreadores e anéis de pivô central (em vermelho) preservando integralmente pastagens de relevo, quinas e piquetes estreitos legítimos.</figcaption>
+        </figure>
+
+        <h3 id="zero-osc">5.4. Garantia Estrita de Zero Oscilações Temporais</h3>
+        <p>
+          Como último guarda temporal determinístico (<code>enforce_zero_oscillations</code>), iteramos até convergência (≤ 4 passagens vetorizadas) eliminando a <strong>exatamente zero ocorrências</strong> todos os padrões temporais fisicamente espúrios:
+        </p>
+        <ul>
+          <li>Pulsos isolados de 1 ano: <code>010 → 000</code>.</li>
+          <li>Lacunas temporárias de 1 a 3 anos cercadas por pastagem consolidada: <code>101 → 111</code>, <code>11011 → 11111</code>, <code>110011 → 111111</code> e <code>1100011 → 1111111</code> (em séries $\ge 7$ anos).</li>
+        </ul>
+        <p>
+          Feições permanentes (rios, APPs e rodovias que permanecem <code>0</code> por longos períodos) jamais disparam esses padrões e permanecem 100% preservadas.
+        </p>
+      </section>
+
+      <!-- 6. Etapa 3 (TPS) -->
+      <section id="etapa3">
+        <h2>6. Etapa 3 (Opcional &amp; <em>Standalone</em>) — <code>TPS</code>: <em>Tile Probability Seam</em></h2>
+        <p>
+          Mesmo quando modelos <em>Random Forest</em> de cenas vizinhas compartilham 70%–80% das amostras de treinamento, diferenças de calendário de nuvens, fenologia de mosaico e calibração local produzem degraus retilíneos visíveis nas divisas da grade WRS-2 (Landsat) ou das 176 cartas IBGE 1:250k (Sentinel-2). O submódulo <strong><code>tlmg_filter.tps</code></strong> resolve esse problema no domínio de gradientes de probabilidades sem causar qualquer borramento espacial.
+        </p>
+
+        <h3 id="tps-jensen">6.1. Por que Pós-TLMG <code>2×</code> em Mediana de Log-Odds Vence Pré-TLMG</h3>
+        <div class="callout">
+          <strong class="title">Descoberta Experimental Crítica (Nordeste PE, -9.10801, -37.95664, Ano 2020)</strong>
+          Aplicar harmonização <em>antes</em> da rede temporal (pré-TLMG) deixou o <code>BiGRU + CRF</code> re-amplificar um resíduo de <code>0,72</code> log-odds para <code>4,51</code> log-odds (salto binário residual de <code>38,4 pp</code>). Além disso, calcular $\mathrm{logit}(\overline{P})$ a partir da média espacial de probabilidades achata saltos reais pela <strong>desigualdade de Jensen</strong> ($\mathrm{logit}$ é fortemente convexa próximo de 0 e 1). A solução vencedora opera <strong>pós-TLMG em 2 passagens iterativas</strong> usando a <strong>mediana real de log-odds pixel a pixel</strong> $\mathrm{median}(\mathrm{logit}(P_{30\text{m}}))$ em grade grosseira (<code>960 m</code>), derrubando a costura extrema de <code>53,2 pp → 17,1 pp (−68%)</code> sem re-executar a GPU.
+        </div>
+
+        <h3 id="tps-edp">6.2. Equação Diferencial Parcial de <em>Screened Poisson</em> com Contorno Exato</h3>
+        <p>
+          Seja $u(x,y) = \mathrm{median}(\mathrm{logit}(P))$ o campo agregado em log-odds numa grade de células $960\text{ m}$ e $T(x,y)$ o identificador da cena/carta orbital. Em cada aresta de fronteira $e = (p, q)$ onde $T(p) \neq T(q)$, estimamos o degrau artificial $\Delta_e$ comparando faixas paralelas adjacentes à costura. Resolvemos então um campo escalar contínuo de correção $\delta(x,y)$ via <strong>EDP de <em>Screened Poisson</em></strong> esparsa (solucionador direto <code>scipy.sparse.linalg.spsolve</code>, tempo &lt; 2 s para o Brasil inteiro):
+        </p>
+        <div class="math-box">
+          <div class="eq-label">Formulação Variacional e Equação de Screened Poisson (TPS)</div>
+          $$\min_{\delta}\;\iint_{\Omega} \left[\,\|\nabla \delta - \mathbf{g}_{\text{seam}}\|^2 + \lambda\,\delta^2\,\right]\mathrm{d}x\,\mathrm{d}y \quad\Longrightarrow\quad (\lambda - \nabla^2)\,\delta = -\nabla \cdot \mathbf{g}_{\text{seam}},\qquad \lambda = \frac{1}{L^2}$$
+        </div>
+        <p>
+          O termo de blindagem $\lambda\,\delta^2$ garante decaimento exponencial suave $\sim e^{-d/L}$ para o interior de cada cena ($L \approx 22\text{ km}$ no Landsat WRS-2; $L \approx 20\text{ km}$ nas cartas IBGE S2), garantindo <strong>zero deriva no miolo das cenas</strong> e <strong>zero borramento em alta resolução</strong> (pois $\delta(x,y)$ varia suavemente em escala quilométrica e é somado no espaço de log-odds pixel a pixel: $p^{\text{TPS}} = \sigma(\mathrm{logit}(p^{\text{TLMG}}) + \delta)$).
+        </p>
+
+        <h3 id="tps-guardas">6.3. Guardas de Proteção do <code>TPS</code></h3>
+        <ul>
+          <li><strong>Guarda <em>Step vs. Slope</em> (Gradiente Natural):</strong> compara o salto exatamente na divisa com a inclinação natural dos 2–3 km adjacentes dentro de cada cena. Se a paisagem já varia continuamente (ex.: transição Cerrado → Mata Atlântica ou serra), o salto é atenuado automaticamente para evitar apagar gradientes ecológicos reais.</li>
+          <li><strong>Guarda de Mesmo Uso (<code>max_sameclass_dp = 45 pp</code>, Sentinel-2 10 m):</strong> ao estimar degraus nas 176 cartas IBGE, filtra pares de pixels de fronteira com $|p_A - p_B| < 45\text{ pp}$, isolando costuras sutis reais de calibração (`Δp = 6–14 pp`) sem se contaminar por limites reais entre talhões vizinhos de classes diferentes.</li>
+          <li><strong><em>Soft Trigger</em> ($\tau = 0{,}25$ log-odds) &amp; Suavização Temporal <code>[0,2, 0,6, 0,2]</code>:</strong> bordas onde cenas vizinhas já concordam recebem correção nula, e o campo $\delta_t$ é suavizado levemente entre anos vizinhos para evitar saltos artificiais no tempo.</li>
+          <li><strong>Aplicação Monotônica <em>MRF-Safe</em>:</strong> na projeção de volta para 30 m ou 10 m, o <code>TPS</code> respeita todos os vetos lineares e centrais da Etapa 2, jamais reintroduzindo rios, APPs ou estradas.</li>
+        </ul>
+
+        <div class="cards-2">
+          <figure style="margin:0;">
+            <img src="figures/nb_03_tps_seam_poisson_concept.jpg" alt="Explicação intuitiva em 3 passos do TPS Screened Poisson" loading="lazy" />
+            <figcaption><strong>Figura 6.</strong> Mecanismo do <code>TPS</code> em 3 passos: medição do degrau na divisa, cálculo da rampa suave de <em>Screened Poisson</em> (decaimento ~22 km) e nivelamento sem borramento.</figcaption>
+          </figure>
+          <figure style="margin:0;">
+            <img src="figures/nb_05_poisson_foto_para_satelite.jpg" alt="Analogia da equação de Poisson da fotografia panorâmica às cenas Landsat" loading="lazy" />
+            <figcaption><strong>Figura 7.</strong> Analogia científica: da edição sem emendas em fotografia panorâmica (Pérez et al., 2003) à harmonização probabilística de cenas de satélite.</figcaption>
+          </figure>
+        </div>
+
+        <div class="cards-2">
+          <figure style="margin:0;">
+            <img src="figures/fig_l30_tps_pe2020.jpg" alt="Prova real em 30 m na costura extrema de Pernambuco em 2020" loading="lazy" />
+            <figcaption><strong>Figura 8.</strong> Prova real em Landsat 30 m (<code>-9.10801, -37.95664</code>, 2020): <code>TPS v2</code> (pós-TLMG <code>2×</code> em mediana de log-odds) reduz o salto binário na divisa de <code>53,2 pp → 17,1 pp</code> preservando nitidez em 30 m.</figcaption>
+          </figure>
+          <figure style="margin:0;">
+            <img src="figures/fig_s2_tps_seams_before_after.jpg" alt="Harmonização de costuras sutis entre cartas IBGE 1:250k no Sentinel-2 10 m" loading="lazy" />
+            <figcaption><strong>Figura 9.</strong> Prova real em Sentinel-2 10 m nas divisas de cartas IBGE 1:250k (ex.: <code>SD-23-Z-B | SD-23-Z-A</code>): eliminação das costuras sutis com elevação simultânea de F1 nos <code>85k</code> e <code>64k</code>.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 7. Presets -->
+      <section id="presets">
+        <h2>7. Comparação de Presets Oficiais (<code>landsat30</code> vs. <code>sentinel2_10m</code>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Componente / Hiperparâmetro</th>
+                <th><code>landsat30</code> (<code>configs/tlmg_landsat30.yaml</code>)</th>
+                <th><code>sentinel2_10m</code> (<code>configs/tlmg_s2_10m.yaml</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Sensor / Resolução / Série</strong></td><td>Landsat 5/7/8/9 · 30 m · 42 anos (1984–2025)</td><td>Sentinel-2 · 10 m · 6 anos (2020–2025)</td></tr>
+              <tr><td><strong>Grade / Extensão Auditada</strong></td><td>Brasil inteiro · 381 cenas WRS-2 (<code>145.446 × 144.761</code>)</td><td>176 cartas IBGE 1:250k × Cerrado (<code>233.772 × 256.036</code>)</td></tr>
+              <tr><td><strong>Codificador Espacial (Etapa 1)</strong></td><td><code>Contrast3x3</code> (90×90 m) + <code>n_obs</code> útil 24m</td><td><code>DualRing5x5</code> (anel interno 30 m + externo 50 m)</td></tr>
+              <tr><td><strong>Guia Temporal &amp; Limiares</strong></td><td><code>raw_tmed5</code> · veto <code>&lt; 0,35</code> · corte <code>0,60</code></td><td><code>raw_tmed3</code> · veto <code>&lt; 0,35</code> · corte <code>0,60</code></td></tr>
+              <tr><td><strong>Potts-MRF Bilateral (GPU)</strong></td><td>2 iterações, $\beta = 0{,}75$, $\sigma = 0{,}18$</td><td>3 iterações, $\beta = 0{,}75$, $\sigma = 0{,}16$</td></tr>
+              <tr><td><strong>Guarda Linear Temporal</strong></td><td>Frangi $\sigma=(0{,}7,\,1{,}2,\,2{,}0)$, Closing <code>7×7</code>, persist. 3 anos</td><td>Frangi $\sigma=(0{,}8,\,1{,}5,\,2{,}8)$, Closing <code>9×9</code>, persist. 2 anos</td></tr>
+              <tr><td><strong>Crivo (<em>Sieve</em>) 8-conectado Guardado</strong></td><td>Remover/preencher <code>&lt; 6 px</code> (~0,54 ha)</td><td>Remover <code>&lt; 50 px</code> (0,50 ha) · preencher <code>&lt; 20 px</code> (0,20 ha)</td></tr>
+              <tr><td><strong>Filtro Anti-Estradas (Filamento v2)</strong></td><td>Desabilitado por padrão</td><td><strong>Habilitado</strong> (<code>r_core=2,5 px</code>, <code>span≥120 m</code>, <code>iso≥5,5</code>, <code>raw&lt;0,80</code>)</td></tr>
+              <tr><td><strong>Zero Oscilações Temporais</strong></td><td><code>010, 101, 11011, 110011, 1100011 = 0</code></td><td><code>010, 101, 11011, 110011 = 0</code></td></tr>
+              <tr><td><strong>Etapa 3 (<code>TPS</code>)</strong></td><td>Grade WRS-2 (727 bordas), $L = 22\text{ km}$, <code>2×</code></td><td>176 cartas IBGE, $L = 20\text{ km}$ + guarda mesmo-uso <code>&lt; 45 pp</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. Resultados -->
+      <section id="resultados">
+        <h2>8. Resultados Completos de Auditoria (Produção Brasil 30 m &amp; Cerrado 10 m)</h2>
+
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="tab-l30">Landsat 30 m — Brasil (42 anos)</button>
+          <button class="tab-btn" data-tab="tab-biomas">Landsat 30 m — Por Bioma</button>
+          <button class="tab-btn" data-tab="tab-s2">Sentinel-2 10 m — 176 Cartas &amp; Cerrado</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-l30">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pipeline (Brasil 1984–2025, 85.152 pts <code>PESO_AMOS</code>)</th>
+                  <th class="num">OA (%)</th>
+                  <th class="num">F1 (%)</th>
+                  <th class="num">UA (%)</th>
+                  <th class="num">PA (%)</th>
+                  <th class="num">IoU (%)</th>
+                  <th class="num">Trans. 0→1</th>
+                  <th class="num">Trans. 1→0</th>
+                  <th class="num">Oscilações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>2-FILTER</code> (Mediana <code>5×3×3</code> atual)</td>
+                  <td class="num">92,05</td><td class="num">80,54</td><td class="num">88,14</td><td class="num">74,15</td><td class="num">67,42</td>
+                  <td class="num">26,17%</td><td class="num">20,43%</td><td class="num">5.913+</td>
+                </tr>
+                <tr>
+                  <td><code>TLMG v3</code> (Etapas 1+2)</td>
+                  <td class="num">92,85</td><td class="num">82,73</td><td class="num">89,08</td><td class="num">77,22</td><td class="num">70,54</td>
+                  <td class="num">39,23%</td><td class="num">24,16%</td><td class="num">273</td>
+                </tr>
+                <tr class="highlight">
+                  <td><code>TLMG v3 + TPS v2 Final</code> (Etapas 1+2+3 + Zero Osc.)</td>
+                  <td class="num">92,91</td><td class="num">82,88 (+2,34)</td><td class="num">89,24</td><td class="num">77,36</td><td class="num">70,76</td>
+                  <td class="num">41,61% (+15,44)</td><td class="num">25,43% (+5,00)</td><td class="num">0 / 0 / 0 / 0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.9rem;color:var(--text-muted);">
+            Validação cruzada espacial estritamente fora da amostra (127 cartas IBGE 1:250k): <code>OA = 92,54%</code>, <code>F1 = 81,75%</code>. Volume total dos 42 mapas binários nacionais com pirâmides internas <code>gdaladdo 2 4 8</code>: <code>16,41 GB</code> (menor que os <code>19,72 GB</code> sem pirâmides da mediana anterior).
+          </p>
+        </div>
+
+        <div class="tab-panel" id="tab-biomas">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bioma (Landsat 30 m, 1985–2024)</th>
+                  <th class="num">F1 <code>TLMG v3 + TPS v2</code></th>
+                  <th class="num">Ganho vs. Mediana <code>5×3×3</code></th>
+                  <th>Destaque Auditado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Amazônia</strong></td><td class="num"><strong>87,57%</strong></td><td class="num">+2,03 pp</td><td>Portão de nuvens (<code>n_obs</code>) reduz falsos cortes em anos nublados</td></tr>
+                <tr><td><strong>Caatinga</strong></td><td class="num"><strong>75,83%</strong></td><td class="num">+1,10 pp</td><td><code>TPS v2</code> remove costuras WRS-2 severas no semiárido</td></tr>
+                <tr><td><strong>Cerrado</strong></td><td class="num"><strong>82,53%</strong></td><td class="num">+2,38 pp</td><td>Preservação de APPs, drenagens e rodovias</td></tr>
+                <tr><td><strong>Mata Atlântica</strong></td><td class="num"><strong>83,08%</strong></td><td class="num">+3,20 pp</td><td>Maior ganho de F1; limpeza de rios estreitos em relevo</td></tr>
+                <tr><td><strong>Pampa</strong></td><td class="num"><strong>85,78%</strong></td><td class="num">+2,77 pp</td><td>Regra unificada com <code>FORMAÇÃO CAMPESTRE = 1</code> + priors CRF</td></tr>
+                <tr><td><strong>Pantanal</strong></td><td class="num"><strong>78,98%</strong></td><td class="num">UA 91,28% vs 77,94%</td><td>Eliminação de falsos positivos sazonais e costuras de cena</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-s2">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Escopo / Pipeline S2 10 m (OOS-10m)</th>
+                  <th class="num">85k OA</th>
+                  <th class="num">85k F1</th>
+                  <th class="num">85k UA</th>
+                  <th class="num">85k PA</th>
+                  <th class="num">64k F1</th>
+                  <th class="num">64k T01 / T10</th>
+                  <th class="num">64k Y25 F1</th>
+                  <th class="num">Osc.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>176 cartas — <code>tsmedian 5×3×3</code></td>
+                  <td class="num">90,56%</td><td class="num">84,24%</td><td class="num">91,23%</td><td class="num">78,24%</td>
+                  <td class="num">82,04%</td><td class="num">10,02% / 18,46%</td><td class="num">81,48%</td><td class="num">137</td>
+                </tr>
+                <tr>
+                  <td>176 cartas — <code>TLMG-S2 + TPS v1</code></td>
+                  <td class="num">91,23%</td><td class="num">85,37%</td><td class="num">91,99%</td><td class="num">79,64%</td>
+                  <td class="num">81,65%</td><td class="num">14,29% / 17,31%</td><td class="num">80,61%</td><td class="num">0</td>
+                </tr>
+                <tr class="highlight">
+                  <td>176 cartas — <code>TLMG-S2 + TPS v2_noroads</code></td>
+                  <td class="num">91,26%</td><td class="num">85,37%</td><td class="num">92,40%</td><td class="num">79,33%</td>
+                  <td class="num">81,72%</td><td class="num">14,35% / 17,49%</td><td class="num">80,69%</td><td class="num">0</td>
+                </tr>
+                <tr>
+                  <td>Cerrado — <code>tsmedian 5×3×3</code></td>
+                  <td class="num">92,86%</td><td class="num">87,84%</td><td class="num">94,40%</td><td class="num">82,14%</td>
+                  <td class="num">86,05%</td><td class="num">14,02% / 24,97%</td><td class="num">85,52%</td><td class="num">67</td>
+                </tr>
+                <tr>
+                  <td>Cerrado — <code>TLMG-S2 + TPS v1</code></td>
+                  <td class="num">93,16%</td><td class="num">88,45%</td><td class="num">94,09%</td><td class="num">83,45%</td>
+                  <td class="num">86,03%</td><td class="num">17,51% / 25,73%</td><td class="num">85,70%</td><td class="num">0</td>
+                </tr>
+                <tr class="highlight">
+                  <td>Cerrado — <code>TLMG-S2 + TPS v2_noroads</code></td>
+                  <td class="num">93,16%</td><td class="num">88,41%</td><td class="num">94,51%</td><td class="num">83,06%</td>
+                  <td class="num">86,07%</td><td class="num">17,74% / 25,83%</td><td class="num">85,76%</td><td class="num">0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.9rem;color:var(--text-muted);">
+            Auditoria em 32.944 pontos <code>85k</code> (20.851 no Cerrado) + 15.624 pontos <code>64k</code> independentes (distância &gt; 300 m dos <code>85k</code>), incluindo o ano inédito <strong>2025</strong> (nunca visto no treino do <code>TLMG-S2</code>). A versão <code>v2_noroads</code> supera simultaneamente a <code>v1</code> e o <code>tsmedian</code> em todas as métricas <code>64k</code> no Cerrado e em UA nos <code>85k</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 9. Diretrizes RF GEE -->
+      <section id="rf-gee">
+        <h2>9. Diretrizes para Classificação RF no GEE (Redução de Estradas na Origem)</h2>
+        <p>
+          Além do pós-processamento local (<code>Filamento v2</code>), conduzimos um experimento controlado A/B/C/D no Google Earth Engine (carta <code>SD-22-Y-D</code>, 602 pontos OOS + 386 candidatos de estradas, <strong>sem kernels espaciais pesados</strong>) para diagnosticar por que estradas entram na classificação 10 m e como mitigar o problema na etapa de classificação:
+        </p>
+        <ul>
+          <li><strong>Sobreposição Espectral Solo/Pasto Degradado:</strong> estradas de terra lateríticas (<code>NDVI_p50 = 0,281, BSI_p90 = 0,200</code>) sobrepõem-se fortemente a pastagens degradadas (<code>NDVI_p50 = 0,396, BSI_p90 = 0,182</code>).</li>
+          <li><strong>Filtro de Outliers Espacializado em Vetores de Estradas:</strong> aplicar guarda espectral anti-pasto + ajuste ao pico de <code>BSI</code> + filtro espacializado <code>MAD ≤ 2,5</code> superou amostras brutas de estradas em <strong><code>+0,66 pp</code> de F1 e <code>+1,54 pp</code> de PA</strong> (filtrando vetores deslocados do IBGE/OSM).</li>
+          <li><strong>Dose Ótima no Treino RF:</strong> manter entre <strong><code>3%</code> e <code>5%</code></strong> de amostras negativas de estradas (doses &gt; 10% derrubam a revocação de pastagens degradadas).</li>
+          <li><strong>Ajustes Recomendados no Script GEE:</strong> remover <code>getLatLong</code> (causa memorização pixel-exato), elevar <code>minLeafPopulation</code> de <code>1 → 5</code>, corrigir a escala <code>0..1</code> do índice <code>SATVI</code> e incluir índices leves de solo exposto/impermeabilização (<code>BSI</code>, <code>NDBI</code>, <code>ndvi_all_p10</code>).</li>
+        </ul>
+
+        <figure>
+          <img src="figures/fig_s2_gee_rf_road_experiment.jpg" alt="Experimento controlado GEE Random Forest anti-estradas na carta SD-22-Y-D" loading="lazy" />
+          <figcaption><strong>Figura 10.</strong> Experimento controlado GEE RF (sem kernels espaciais) em <code>-15.611405, -51.229526</code> (<code>SD-22-Y-D</code>, 2024): impacto da filtragem espacializada de outliers (<code>MAD ≤ 2,5</code>) e da dose de negativos de estradas sobre F1/UA/PA.</figcaption>
+        </figure>
+      </section>
+
+      <!-- 10. Instalação e Uso -->
+      <section id="uso">
+        <h2>10. Instalação, API Python &amp; CLI</h2>
+        <pre><code>git clone https://github.com/vieiramesquita/TLMG_filter.git
+cd TLMG_filter
+pip install -e .
+
+# Listar e inspecionar presets oficiais
+tlmg-filter presets
+tlmg-filter presets --show sentinel2_10m</code></pre>
+
+        <pre><code>from tlmg_filter import (
+    load_preset,
+    enforce_zero_oscillations,
+    surgical_filament_road_filter_v2,
+    tps,
+)
+
+# 1. Carregar preset oficial ('landsat30' ou 'sentinel2_10m')
+cfg = load_preset("sentinel2_10m")
+
+# 2. Filtro Cirúrgico Anti-Estradas (Filamento v2, aceleração 21x OpenCV)
+clean_bin, removed_mask = surgical_filament_road_filter_v2(
+    bin_2d, raw_tmed3_f,
+    r_core=2.5, max_reconstruct_dist=3.0,
+    min_span_px=12, max_mean_width=3.4, min_iso=5.5, max_raw_med=0.80,
+)
+
+# 3. Garantia estrita de zero oscilações temporais (010, 101, 11011, 110011, 1100011 = 0)
+clean_series = enforce_zero_oscillations(binary_stack_tyx, axis=0)
+
+# 4. Etapa 3 / Standalone: TPS (Tile Probability Seam) via Screened Poisson 2x
+delta_total, d_pass1, d_pass2 = tps.solve_two_pass_tps(
+    tile_ids=scene_grid_960m,
+    prob_sub_u8=prob_240m_nearest,
+    decay_px=20.8,
+    pass1_tau=0.25,
+    max_sameclass_dp=45.0,  # opcional: guarda de mesmo uso (recomendado em 10 m)
+)</code></pre>
+      </section>
+
+      <!-- 11. Referências -->
+      <section id="referencias">
+        <h2>11. Referências Científicas (16 Artigos Auditados via OpenAlex / DOI)</h2>
+        <ul class="ref-list">
+          <li>
+            <span class="ref-tag">MapBiomas Pastagem 30 m</span><br />
+            <strong>Parente, L. L., Mesquita, V. V., Miziara, F., Baumann, L. R. F., &amp; Ferreira, L. G. (2019).</strong> Assessing the pasturelands and livestock dynamics in Brazil, from 1985 to 2017: A novel approach based on high spatial resolution imagery and Google Earth Engine cloud computing. <em>Remote Sensing of Environment</em>, 232, 111301. <a href="https://doi.org/10.1016/j.rse.2019.111301" target="_blank" rel="noopener">DOI: 10.1016/j.rse.2019.111301</a>
+          </li>
+          <li>
+            <span class="ref-tag">MapBiomas Brasil</span><br />
+            <strong>Souza, C. M., Shimbo, J. Z., Rosa, M. R., Parente, L. L., Alencar, A. A. C., Rudorff, B. F. T., et al. (2020).</strong> Reconstructing Three Decades of Land Use and Land Cover Changes in Brazilian Biomes with Landsat Archive and Earth Engine. <em>Remote Sensing</em>, 12(17), 2735. <a href="https://doi.org/10.3390/rs12172735" target="_blank" rel="noopener">DOI: 10.3390/rs12172735</a>
+          </li>
+          <li>
+            <span class="ref-tag">Validação Estratificada</span><br />
+            <strong>Olofsson, P., Foody, G. M., Herold, M., Stehman, S. V., Woodcock, C. E., &amp; Wulder, M. A. (2014).</strong> Good practices for estimating area and assessing accuracy of land change. <em>Remote Sensing of Environment</em>, 148, 42–57. <a href="https://doi.org/10.1016/j.rse.2014.02.015" target="_blank" rel="noopener">DOI: 10.1016/j.rse.2014.02.015</a>
+          </li>
+          <li>
+            <span class="ref-tag">Suficiência Amostral</span><br />
+            <strong>Thompson, S. K. (1987).</strong> Sample Size for Estimating Multinomial Proportions. <em>The American Statistician</em>, 41(1), 42–46. <a href="https://doi.org/10.1080/00031305.1987.10475440" target="_blank" rel="noopener">DOI: 10.1080/00031305.1987.10475440</a>
+          </li>
+          <li>
+            <span class="ref-tag">Estabilização Temporal (HMM)</span><br />
+            <strong>Abercrombie, S. P., &amp; Friedl, M. A. (2016).</strong> Improving the Consistency of Multitemporal Land Cover Maps Using a Hidden Markov Model. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 54(2), 703–713. <a href="https://doi.org/10.1109/TGRS.2015.2463689" target="_blank" rel="noopener">DOI: 10.1109/TGRS.2015.2463689</a>
+          </li>
+          <li>
+            <span class="ref-tag">Trajetórias Espaço-Temporais</span><br />
+            <strong>Liu, D., &amp; Cai, S. (2012).</strong> A Spatial-Temporal Modeling Approach to Reconstructing Land-Cover Change Trajectories from Multi-temporal Satellite Imagery. <em>Annals of the Association of American Geographers</em>, 102(6), 1329–1347. <a href="https://doi.org/10.1080/00045608.2011.596357" target="_blank" rel="noopener">DOI: 10.1080/00045608.2011.596357</a>
+          </li>
+          <li>
+            <span class="ref-tag">Kernel Markoviano</span><br />
+            <strong>Wehmann, A., &amp; Liu, D. (2015).</strong> A spatial–temporal contextual Markovian kernel method for multi-temporal land cover mapping. <em>ISPRS Journal of Photogrammetry and Remote Sensing</em>, 107, 77–89. <a href="https://doi.org/10.1016/j.isprsjprs.2015.04.009" target="_blank" rel="noopener">DOI: 10.1016/j.isprsjprs.2015.04.009</a>
+          </li>
+          <li>
+            <span class="ref-tag">Conditional Random Fields</span><br />
+            <strong>Lafferty, J., McCallum, A., &amp; Pereira, F. C. N. (2001).</strong> Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data. <em>Proceedings of ICML 2001</em>, pp. 282–289 (Morgan Kaufmann).
+          </li>
+          <li>
+            <span class="ref-tag">Recorrentes + Séries Ópticas</span><br />
+            <strong>Rußwurm, M., &amp; Körner, M. (2018).</strong> Multi-Temporal Land Cover Classification with Sequential Recurrent Encoders. <em>ISPRS International Journal of Geo-Information</em>, 7(4), 129. <a href="https://doi.org/10.3390/ijgi7040129" target="_blank" rel="noopener">DOI: 10.3390/ijgi7040129</a>
+          </li>
+          <li>
+            <span class="ref-tag">Self-Attention + Nuvens</span><br />
+            <strong>Rußwurm, M., &amp; Körner, M. (2020).</strong> Self-attention for raw optical Satellite Time Series Classification. <em>ISPRS Journal of Photogrammetry and Remote Sensing</em>, 169, 421–435. <a href="https://doi.org/10.1016/j.isprsjprs.2020.06.006" target="_blank" rel="noopener">DOI: 10.1016/j.isprsjprs.2020.06.006</a>
+          </li>
+          <li>
+            <span class="ref-tag">Smooth Labeling (MRF)</span><br />
+            <strong>Schindler, K. (2012).</strong> An Overview and Comparison of Smooth Labeling Methods for Land-Cover Classification. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 50(11), 4534–4545. <a href="https://doi.org/10.1109/TGRS.2012.2192741" target="_blank" rel="noopener">DOI: 10.1109/TGRS.2012.2192741</a>
+          </li>
+          <li>
+            <span class="ref-tag">Frangi Vesselness Filter</span><br />
+            <strong>Frangi, A. F., Niessen, W. J., Vincken, K. L., &amp; Viergever, M. A. (1998).</strong> Multiscale vessel enhancement filtering. <em>MICCAI '98 (Lecture Notes in Computer Science)</em>, pp. 130–137. <a href="https://doi.org/10.1007/bfb0056195" target="_blank" rel="noopener">DOI: 10.1007/bfb0056195</a>
+          </li>
+          <li>
+            <span class="ref-tag">Poisson Image Editing</span><br />
+            <strong>Pérez, P., Gangnet, M., &amp; Blake, A. (2003).</strong> Poisson image editing. <em>ACM Transactions on Graphics (SIGGRAPH)</em>, 22(3), 313–318. <a href="https://doi.org/10.1145/882262.882269" target="_blank" rel="noopener">DOI: 10.1145/882262.882269</a>
+          </li>
+          <li>
+            <span class="ref-tag">Screened Poisson / GradientShop</span><br />
+            <strong>Bhat, P., Zitnick, C. L., Cohen, M. F., &amp; Curless, B. (2010).</strong> GradientShop: A gradient-domain optimization framework for image and video filtering. <em>ACM Transactions on Graphics</em>, 29(2), 1–14. <a href="https://doi.org/10.1145/1731047.1731048" target="_blank" rel="noopener">DOI: 10.1145/1731047.1731048</a>
+          </li>
+          <li>
+            <span class="ref-tag">Mosaico Orbital sem Emendas</span><br />
+            <strong>Xia, M., Yao, J., &amp; Gao, Z. Y. (2019).</strong> A closed-form solution for multi-view color correction with gradient preservation. <em>ISPRS Journal of Photogrammetry and Remote Sensing</em>, 157, 188–200. <a href="https://doi.org/10.1016/j.isprsjprs.2019.09.004" target="_blank" rel="noopener">DOI: 10.1016/j.isprsjprs.2019.09.004</a>
+          </li>
+          <li>
+            <span class="ref-tag">Consistência Global/Local em Mosaicos</span><br />
+            <strong>Li, L., Xia, M., Liu, C., Li, L., Wang, H., &amp; Yao, J. (2020).</strong> Jointly optimizing global and local color consistency for multiple image mosaicking. <em>ISPRS Journal of Photogrammetry and Remote Sensing</em>, 170, 45–56. <a href="https://doi.org/10.1016/j.isprsjprs.2020.10.006" target="_blank" rel="noopener">DOI: 10.1016/j.isprsjprs.2020.10.006</a>
+          </li>
+        </ul>
+      </section>
+
+      <footer>
+        <span><strong>TLMG Filter + TPS</strong> (v1.0.1) · Licença MIT · Autor: <a href="https://github.com/vieiramesquita" target="_blank" rel="noopener">vieiramesquita</a></span>
+        <span><a href="GUIA_EXECUTIVO_CIENTIFICO_TLMG_TPS.md">Guia Executivo (.md)</a> · <a href="https://github.com/vieiramesquita/TLMG_filter" target="_blank" rel="noopener">Código-fonte no GitHub</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Imagem ampliada">
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    // Mermaid init
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Theme toggle
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+    const savedTheme = localStorage.getItem('tlmg-theme');
+    if (savedTheme) root.setAttribute('data-theme', savedTheme);
+    function updateThemeLabel() {
+      themeBtn.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️ Tema' : '🌙 Tema';
+    }
+    updateThemeLabel();
+    themeBtn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('tlmg-theme', next);
+      updateThemeLabel();
+    });
+
+    // Mobile sidebar toggle
+    const sidebar = document.getElementById('sidebar');
+    document.getElementById('menuBtn').addEventListener('click', () => sidebar.classList.toggle('open'));
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Lightbox for figures
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    document.querySelectorAll('figure img').forEach(img => {
+      img.addEventListener('click', () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lb.classList.add('open');
+      });
+    });
+    lb.addEventListener('click', () => lb.classList.remove('open'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+    // Active TOC highlight on scroll
+    const links = Array.from(document.querySelectorAll('.toc-link'));
+    const sections = links.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id));
+        }
+      });
+    }, { rootMargin: '-18% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+  </script>
+</body>
+</html>

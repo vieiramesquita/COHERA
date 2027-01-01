@@ -1,0 +1,71 @@
+# ==============================================================================
+# TLMG-L30 + TPS Preset Configuration — Landsat 30 m (1984-2025, T = 42 yrs)
+# ==============================================================================
+# Flagship national-scale configuration validated across Brazil (145,446 x 144,761,
+# 42 years, 85,152 PESO_AMOS-weighted validation points).
+
+preset_name: "TLMG-L30-30m"
+sensor: "Landsat"
+pixel_size_m: 30.0
+years_start: 1984
+years_end: 2025
+n_years: 42
+
+# --- Stage 1: Neural Spatio-Temporal Transition Model (TLMG v3) ---
+model:
+  architecture: "TLMG_L30_Contrast3x3_BiGRU_CRF"
+  patch_size: 3                  # 90 m x 90 m (prevents dilating across 30 m roads/rivers)
+  hidden_dim: 64
+  gru_layers: 2
+  attn_heads: 4
+  dropout: 0.15
+  use_nobs: true                 # 24-month useful-scene clear pixel count + sensor regime
+  default_adj_thr: 0.51
+  crf_prior_reg_lambda: 0.05
+  fast_skip_max_prob: 0.12
+
+# --- Stage 2: 30 m Edge-Aware Spatial & Temporal Guardrails ---
+postproc:
+  temporal_guide_window: 5       # 5-yr median (raw_tmed5)
+  prob_threshold: 0.60
+  raw_veto_threshold: 0.35
+  bilateral_mrf:
+    beta: 0.75
+    n_iters: 2
+    sigma: 0.18
+  linear_guard:
+    enabled: true
+    use_static_osm: false        # Strict zero-OSM rule (zero retroactive temporal leakage)
+    frangi_sigmas: [0.7, 1.2, 2.0]
+    tophat_kernel: 7             # 210 m x 210 m grey closing
+    strong_trough_min: 0.20
+    strong_frangi_min: 0.40
+    weak_trough_min: 0.14
+    weak_frangi_min: 0.22
+    persistence_min_years: 3
+  sieve:
+    min_px_remove_pasture: 6     # ~0.54 ha (MapBiomas Col. 11 rule 0-1-tra-2)
+    min_px_fill_hole: 6
+  filament_v2:
+    enabled: false               # Primarily needed at 10 m S2 where carreadores/pivot rings resolve
+  zero_oscillations:
+    enforce_patterns: ["010", "101", "11011", "110011", "1100011"]
+
+# --- Stage 3: TPS (Tile Probability Seam) on WRS-2 Useful-Scene Grid ---
+tps:
+  enabled: true
+  tile_grid: "Landsat WRS-2 Useful-Scene Grid (381 scenes)"
+  coarse_stride_px: 32           # 960 m coarse grid
+  subsample_step_px: 8           # 240 m un-averaged pixels -> 4x4=16 median-logit samples
+  decay_km: 22.0                 # Screened Poisson decay length L = 22 km
+  along_sigma_cells: 2.0
+  pass1_max_offset: 3.2
+  pass1_trigger_tau: 0.25
+  pass2_max_offset: 1.5
+  pass2_trigger_tau: 0.35
+  slope_weight: 0.50
+  max_sameclass_dp: null         # Disabled on L30 (Step-vs-Slope handles 30 m ecology)
+  temporal_weights: [0.2, 0.6, 0.2]
+  thr_up: 0.60
+  thr_down: 0.56
+  monotonic_mrf_safe: true

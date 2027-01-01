@@ -1,0 +1,118 @@
+# TLMG Filter - Expert & LLM-Synthesized Ecological Transition Priors
+# Used for:
+#   1. Hierarchical Empirical Bayes (Dirichlet) shrinkage in data-sparse strata (N_eff < N_min)
+#   2. Soft structural regularization on neural/CRF transition matrices
+#   3. Explicit asymmetric boundary handling (1984-1985 and 2024-2025)
+#
+# All transition rates are annual probabilities in [0, 1] for unified Pasture (state 1:
+# Pastagem + Pastagem natural, without differentiating natural vs cultivated/planted)
+# vs non-pasture (state 0), prior to observation likelihood.
+
+statistical_thresholds:
+  min_events_exploratory: 11     # CV ~ 30%
+  min_events_operational: 25     # CV ~ 20%
+  min_events_publication: 100    # CV ~ 10%
+  min_neff_stratum: 510          # Thompson (1987) simultaneous multinomial 95% CI (+/- 5%)
+  dirichlet_alpha_transition: 50.0   # Pseudo-count strength pulling sparse biomes toward prior
+  dirichlet_alpha_window3: 30.0      # Pseudo-count strength for 3-year oscillation patterns
+
+# Global ecological fallback prior (used when biome has insufficient samples)
+global_prior:
+  p_0_to_1: 0.0060   # Annual entry into pasture
+  p_1_to_0: 0.0120   # Annual exit from pasture
+  spike_010_penalty: 3.2   # Log-odds penalty against 1-year isolated pasture pulse
+  gap_101_penalty: 2.6     # Log-odds penalty against 1-year isolated non-pasture dip
+  double_osc_penalty: 5.0  # Strong penalty against 1010 / 0101 jitter
+
+# Biome-specific domain priors (capturing known Brazilian land-use regimes)
+biome_priors:
+  AMAZÔNIA:
+    regime: "expansion_frontier_forest_dominated"
+    p_0_to_1: 0.0050
+    p_1_to_0: 0.0110
+    # Forest -> Pasture -> Forest in 1 year is physically implausible (secondary succession >= 3-5 yrs)
+    spike_010_penalty: 3.5
+    # 1-year drop inside pasture is usually cloud/burn-scar artifact (especially low n_obs)
+    gap_101_penalty: 3.2
+    edge_recent_open_boost: 0.35   # Protect recent deforestation-to-pasture (2023-2025) when n_obs >= 5
+
+  CERRADO:
+    regime: "dynamic_agropastoral_ilp"
+    p_0_to_1: 0.0090
+    p_1_to_0: 0.0145
+    # Crop-livestock integration (ILP) and pasture reform allow genuine 1-2 yr dips/pulses
+    spike_010_penalty: 2.2
+    gap_101_penalty: 2.0
+    edge_recent_open_boost: 0.15
+
+  MATA ATLÂNTICA:
+    regime: "mature_pasture_contraction_and_reform"
+    p_0_to_1: 0.0045
+    p_1_to_0: 0.0135
+    # Net contraction to crops/sugarcane/eucalyptus; frequent 1-2 yr pasture renovation (1-0-1, 1-0-0-1)
+    spike_010_penalty: 2.8
+    gap_101_penalty: 1.8
+    edge_recent_open_boost: 0.10
+
+  CAATINGA:
+    regime: "semiarid_savanna_pasture_mosaic"
+    p_0_to_1: 0.0065
+    p_1_to_0: 0.0095
+    # Drought-driven phenological confusion causes spurious 1-yr flips -> keep strong temporal smoothing
+    spike_010_penalty: 3.4
+    gap_101_penalty: 3.4
+    edge_recent_open_boost: 0.10
+
+  PANTANAL:
+    regime: "sparse_samples_unidirectional_expansion_flood_noise"
+    # Data-sparse in 85k (only 30 exits) -> rely heavily on ecological prior:
+    # Seasonal flooding creates false 1-year non-pasture dips; conversions are mostly unidirectional.
+    p_0_to_1: 0.0040
+    p_1_to_0: 0.0050
+    spike_010_penalty: 3.8
+    gap_101_penalty: 3.6
+    edge_recent_open_boost: 0.15
+
+  PAMPA:
+    regime: "sparse_cultivated_vs_natural_grassland"
+    # Data-sparse in 85k (natural grasslands dominate) -> strong temporal persistence required
+    # to avoid oscillating between natural campo and cultivated pasture due to grazing/frost.
+    p_0_to_1: 0.0035
+    p_1_to_0: 0.0080
+    spike_010_penalty: 3.6
+    gap_101_penalty: 3.4
+    edge_recent_open_boost: 0.10
+
+# Sensor & observation-count reliability parameters (aligned with gee_featurespace_toolkit & c11_year.py)
+observation_reliability:
+  nobs_low_threshold: 4      # Below 4 valid clear scenes in 24-month useful-scene window -> high emission variance
+  nobs_high_threshold: 15    # >= 15 valid scenes -> high confidence in raw probability
+  useful_scene_grid_asset: "users/vieiramesquita/LAPIG-PASTURE/VECTORS/LANDSAT_GRID_V3_PASTURE"
+  l7_slc_off_years: [2012]
+  l7_slc_on_years: [2000, 2001, 2002]
+  l8_start_year: 2013
+  l9_merge_start_year_col11: 2022
+
+# External high-resolution deforestation evidence: MapBiomas Alerta (Col 11 filter 0-1-ale-1)
+mapbiomas_alerta_integration:
+  deforestation_alert:
+    # Validated high-res deforestation polygon at year t_a:
+    # 1) Removes Natural -> Anthropic/Pasture transition barrier at exact year t_a
+    #    (counteracting the 24-month overlapping Landsat mosaic lag on recent clearings).
+    # 2) Prevents immediate reversion back to mature natural vegetation for t >= t_a
+    #    (Col 11 maps persistent anthropic fallback to class 21; class 25 for urban/mining/renewable).
+    snap_transition_to_alert_year: true
+    persistence_mode: "permanent_anthropic_floor"
+    default_anthropic_fallback_class: 21
+    special_vector_fallback_class: 25  # urbano, mineracao, energia renovavel
+  extreme_climate_alert:
+    # Extreme climate events (windthrow, landslides, severe flood/drought):
+    # Remaps natural and class 21 -> 25 with strict 3-year validity, then releases back to classifier.
+    validity_years: 3
+    target_class: 25
+    release_to_classifier_after_validity: true
+
+# Minimum spatial transition area constraint (Col 11 filter 0-1-tra-2)
+spatial_transition_constraints:
+  min_natural_anthropic_transition_pixels: 6   # ~0.5 ha at 30m (8-connected)
+  pantanal_skip_general_spatial_filter: true   # Col 11 proposal 0-1-spt_1

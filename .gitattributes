@@ -1,0 +1,11 @@
+# Normalize line endings across Windows, WSL, Linux, and macOS
+* text=auto eol=lf
+
+# Explicit binary assets
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary

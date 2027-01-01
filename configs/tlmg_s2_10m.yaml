@@ -1,0 +1,75 @@
+# ==============================================================================
+# TLMG-S2 + TPS-S2 Preset Configuration — Sentinel-2 10 m (2020-2025, T = 6 yrs)
+# ==============================================================================
+# Adapted from TLMG-L30 (Landsat 30 m, 42 yrs) for 3x finer linear resolution
+# (9x pixel density) and short-horizon 6-year Sentinel-2 pasture time series.
+
+preset_name: "TLMG-S2-10m"
+sensor: "Sentinel-2"
+pixel_size_m: 10.0
+years: [2020, 2021, 2022, 2023, 2024, 2025]
+n_years: 6
+
+# --- Stage 1: Neural Spatio-Temporal Transition Model (TLMG-S2) ---
+model:
+  architecture: "TLMG_S2_DualRing5x5_BiGRU_CRF"  # Benchmarked vs Contrast3x3
+  patch_size: 5                  # 50 m x 50 m (vs 90 m x 90 m for 3x3 Landsat)
+  inner_ring_size: 3             # 30 m x 30 m inner contrast ring (roads/creeks)
+  outer_ring_size: 5             # 50 m x 50 m outer paddock context (isolated trees vs APPs)
+  hidden_dim: 64
+  gru_layers: 2
+  attn_heads: 4
+  dropout: 0.15
+  use_nobs: false                # S2A/2B 5-day revisit provides dense annual mosaics
+  default_adj_thr: 0.51          # Matches MapBiomas S2 mainApp baseline cut (>= 51)
+  crf_prior_reg_lambda: 0.05
+  fast_skip_max_prob: 0.12       # Skip neural eval if max_6yr(5x5) < 12%
+
+# --- Stage 2: 10 m Edge-Aware Spatial & Temporal Guardrails ---
+postproc:
+  temporal_guide_window: 3       # 3-yr median (raw_tmed3) preserves 2020/2025 endpoints on T=6
+  prob_threshold: 0.60           # Tuned on OOS-10m Spatial-Chart CV (85k-CE + 64k-CE Y25 winner)
+  raw_veto_threshold: 0.35       # Center raw_tmed3 hard veto prevents boundary dilation
+  bilateral_mrf:
+    beta: 0.75
+    n_iters: 3                   # 3 iters @ 10 m ~= 30 m effective spatial coupling
+    sigma: 0.16                  # Sharp edge stop on raw_tmed3
+  linear_guard:
+    enabled: true
+    use_static_osm: false        # Strict zero-OSM rule (no retroactive temporal bias)
+    frangi_sigmas: [0.8, 1.5, 2.8]  # Calibrated for 10-55 m roads, streams & narrow APPs
+    tophat_kernel: 9             # 90 m x 90 m grey closing
+    strong_trough_min: 0.20
+    strong_frangi_min: 0.40
+    weak_trough_min: 0.14
+    weak_frangi_min: 0.22
+    persistence_min_years: 2     # >= 2 of 6 years (adapted from 3 of 42 for Landsat)
+  sieve:
+    min_px_remove_pasture: 50    # 0.50 ha minimum mapping unit (matches MapBiomas 0-1-tra-2 @ 10 m)
+    min_px_fill_hole: 20         # 0.20 ha max isolated shade-tree hole fill (respects linear vetoes)
+  filament_v2:
+    enabled: true                # Surgical Filament-Only v2-Balanced road & pivot-ring filter (Zero OSM)
+    r_core_px: 2.5               # 50 m wide core threshold
+    max_reconstruct_dist_px: 3.0
+    min_span_px: 12              # >= 120 m long filament (never chips short pasture corners!)
+    max_mean_width_px: 3.4       # <= 34 m effective width (2*Area/Perimeter)
+    min_isoperimetric: 5.5       # P^2 / (4*pi*A) elongation guard
+    max_raw_median_prob: 0.80    # Never removes rock-solid >=80% raw pasture
+  zero_oscillations:
+    enforce_patterns: ["010", "101", "11011", "110011"]
+
+# --- Stage 3: TPS-S2 (Tile Probability Seam on IBGE 1:250k Charts) ---
+tps:
+  enabled: true
+  tile_grid: "CARTAS_IBGE_BR_mod_x_CERRADO (176 charts)"
+  coarse_stride_px: 96           # 960 m coarse grid (same physical scale as Landsat TPS)
+  subsample_step_px: 24          # 240 m un-averaged 10 m pixels -> 4x4=16 median-logit samples
+  decay_km: 20.0                 # Screened Poisson decay length L = 20 km
+  along_sigma_cells: 2.0         # ~1.9 km smoothing along chart border
+  pass1_max_offset: 3.0
+  pass1_trigger_tau: 0.25        # Soft trigger: ignores sub-threshold natural variation
+  pass2_max_offset: 1.5
+  pass2_trigger_tau: 0.35
+  slope_weight: 0.50             # Step-vs-Slope natural-gradient guard
+  temporal_weights: [0.2, 0.6, 0.2]
+  monotonic_mrf_safe: true

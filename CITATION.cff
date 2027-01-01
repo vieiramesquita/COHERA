@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "TLMG Filter + TPS: Transition Learning Multidimensional Gap Filter and Tile Probability Seam"
+message: "If you use TLMG Filter or TPS in your research or operational land-cover mapping, please cite this repository."
+type: software
+version: "1.0.1"
+license: MIT
+repository-code: "https://github.com/vieiramesquita/TLMG_filter"
+url: "https://vieiramesquita.github.io/TLMG_filter/"
+authors:
+  - family-names: "Mesquita"
+    given-names: "Vinicius Vieira"
+    email: "vieiramesquita@gmail.com"
+    alias: "vieiramesquita"
+keywords:
+  - remote-sensing
+  - land-cover
+  - mapbiomas
+  - landsat
+  - sentinel-2
+  - conditional-random-fields
+  - bigru
+  - screened-poisson
+  - spatio-temporal-filtering
