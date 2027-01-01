@@ -1,23 +1,25 @@
-# Executive & Scientific Guide: Why **COHERA** (`TLMG` + `Guards` + `TPS`) Outperforms the Multidimensional Median Filter (`5×3×3`)
+# Executive & Scientific Guide: Why **COHERA** (*Contextual Harmonization & Ecological Regularization Architecture*) Outperforms the Multidimensional Median Filter (`5×3×3`)
 
-> **Purpose of this document:** present in clear decision-making language — backed by peer-reviewed literature and a full national audit across **85,152 stratified random samples** (127 grouped IBGE 1:250k charts × 6 EMBRAPA slope classes; visually interpreted annually for 1985–2024 on Landsat composites via the LAPIG/UFG **Temporal Visual Inspection — TVI** platform by 3 independent interpreters plus a senior supervisor-interpreter; Parente et al., 2021; Ferreira Jr. & Matos, 2026) — **how** we derived **COHERA** (*Contextual Harmonization & Ecological Regularization Architecture*), **how** its three submodules (`cohera.tlmg`, `cohera.guards`, and `cohera.tps`) work together, and **why** it outperforms the conventional multidimensional median filter (`5×3×3`) on both Landsat 30 m and Sentinel-2 10 m time series.
+> **Purpose of this document:** present in clear decision-making language — backed by peer-reviewed literature and a full national audit across **85,152 stratified random samples** (127 grouped **Brazilian Institute of Geography and Statistics (IBGE)** 1:250,000 topographic charts × 6 **Brazilian Agricultural Research Corporation (EMBRAPA)** terrain slope classes; visually interpreted annually for 1985–2024 on Landsat composites via the **Image Processing and Geographic Information System (GIS) Laboratory (LAPIG)** / **Federal University of Goiás (UFG)** **Temporal Visual Inspection (TVI)** platform by 3 independent interpreters plus a senior supervisor-interpreter; Parente et al., 2021; Ferreira Jr. & Matos, 2026) — **how** we derived the **Contextual Harmonization & Ecological Regularization Architecture (COHERA)**, **how** its three submodules — **Transition Learning Multidimensional Gap (TLMG**, `cohera.tlmg`), Spatial, Morphological & Temporal Guards (`cohera.guards`), and **Tile Probability Seam (TPS**, `cohera.tps`) — work together, and **why** it outperforms the conventional multidimensional median filter (`5×3×3`) on both Landsat 30 m and Sentinel-2 10 m time series.
 
 ---
 
 ## Quick Glossary
 
-| Acronym | Full Name | Practical Meaning |
-| :--- | :--- | :--- |
-| **COHERA** | *Contextual Harmonization & Ecological Regularization Architecture* | Complete 3-stage spatio-temporal post-processing and seam harmonization framework. |
-| **TLMG** | *Transition Learning Multidimensional Gap* (`cohera.tlmg`) | Stage 1 neural sequence + biome CRF module that learns real ecological transitions and cloud reliability. |
-| **Guards** | Spatial, Morphological & Temporal Guards (`cohera.guards`) | Stage 2 edge-aware cleaning, linear valley protection (*Frangi* + *Top-Hat*), Filament v2 road filter, symmetric oscillation suppression, and `60% / 40%` boundary guards. |
-| **TPS** | *Tile Probability Seam* (`cohera.tps`) | Stage 3 (optional / standalone) Screened Poisson module that removes straight-line seams across orbital scenes/charts without blurring. |
-| **APP** | Permanent Preservation Area (*Área de Preservação Permanente*) | Narrow riparian forest corridors along rivers and creeks protected by Brazilian law. |
-| **RF** | *Random Forest* | Per-year/per-scene classifier generating raw annual probability maps. |
-| **BiGRU** | *Bidirectional Gated Recurrent Unit* | Bidirectional recurrent neural network reading the entire multi-year trajectory forward and backward simultaneously. |
-| **CRF / MRF** | *Conditional / Markov Random Field* | Probabilistic graphical models stabilizing temporal trajectories by biome (CRF) and cleaning spatial speckle along true edges (MRF). |
-| **OA / UA / PA / F1** | Overall Accuracy, User's Accuracy (Precision), Producer's Accuracy (Recall), and F1-Score | Standard cartographic validation metrics; F1 is the harmonic mean of Precision and Recall. |
-| **WRS-2** | *Worldwide Reference System 2* | Official Landsat orbital path/row scene grid (~185 × 185 km per scene). |
+| Full Name (Acronym) | Practical Meaning |
+| :--- | :--- |
+| **Contextual Harmonization & Ecological Regularization Architecture (COHERA)** | Complete 3-stage spatio-temporal post-processing and seam harmonization framework. |
+| **Transition Learning Multidimensional Gap (TLMG, `cohera.tlmg`)** | Stage 1 neural sequence + biome Conditional Random Field (CRF) module that learns real ecological transitions and cloud reliability. |
+| **Spatial, Morphological & Temporal Guards (`cohera.guards`)** | Stage 2 edge-aware cleaning, linear valley protection (*Frangi* + *Top-Hat*), Filament v2 road filter, symmetric oscillation suppression, and `60% / 40%` boundary guards. |
+| **Tile Probability Seam (TPS, `cohera.tps`)** | Stage 3 (optional / standalone) Screened Poisson Partial Differential Equation (PDE) module that removes straight-line seams across orbital scenes/charts without blurring. |
+| **Permanent Preservation Area (APP — *Área de Preservação Permanente*)** | Narrow riparian forest corridors along rivers and creeks protected by Brazilian law. |
+| **Random Forest (RF)** | Per-year/per-scene classifier generating raw annual probability maps. |
+| **Bidirectional Gated Recurrent Unit (BiGRU)** | Bidirectional recurrent neural network reading the entire multi-year trajectory forward and backward simultaneously. |
+| **Conditional Random Field (CRF) / Markov Random Field (MRF)** | Probabilistic graphical models stabilizing temporal trajectories by biome (CRF) and cleaning spatial speckle along true edges (MRF). |
+| **Overall Accuracy (OA), User's Accuracy (UA), Producer's Accuracy (PA), and F1-Score (F1)** | Standard cartographic validation metrics; F1 is the harmonic mean of Precision (UA) and Recall (PA). |
+| **Out-of-Sample (OOS), Out-of-Bag (OOB), and Cross-Validation (CV)** | Strict evaluation protocols ensuring accuracy metrics are measured without spatial or pixel memorization leakage. |
+| **Worldwide Reference System 2 (WRS-2)** | Official Landsat orbital path/row scene grid (~185 × 185 km per scene). |
+| **Graphics Processing Unit (GPU) & Geographic Information System (GIS)** | Parallel hardware used for spatial filtering (GPU) and mapping software consuming the final GeoTIFF pyramids (GIS). |
 
 ---
 
@@ -38,7 +40,7 @@ The conventional spatio-temporal median filter (`3×3` pixels in space × `5` ye
 
 | Indicator (Full Brazil, 42 yrs, Landsat 30 m) | Legacy `5×3×3` Median | **Final `COHERA-L30 v2`** | Net Gain |
 | :--- | :---: | :---: | :---: |
-| **Overall Accuracy (OA)** | `92.05%` | **`92.91%`** *(OOS spatial CV: `92.54%`)* | **+0.86 pp** *(wins all 6 biomes)* |
+| **Overall Accuracy (OA)** | `92.05%` | **`92.91%`** *(Out-of-Sample spatial Cross-Validation, OOS CV: `92.54%`)* | **+0.86 percentage points (pp)** *(wins all 6 biomes)* |
 | **Pasture F1-Score (F1)** | `80.54%` | **`82.86%`** *(OOS spatial CV: `81.75%`)* | **+2.32 pp** |
 | **User's Accuracy / Precision (UA)** | `88.14%` | **`89.26%`** | **+1.12 pp** *(fewer false positives)* |
 | **Producer's Accuracy / Recall (PA)** | `74.15%` | **`77.32%`** | **+3.17 pp** *(fewer omissions)* |
@@ -66,7 +68,7 @@ The conventional spatio-temporal median filter (`3×3` pixels in space × `5` ye
 | :--- | :--- | :--- |
 | **MapBiomas / LAPIG Validation Samples (`85k`, 85,152 stratified random points across 127 grouped IBGE 1:250k charts × 6 EMBRAPA slope classes, TVI-interpreted by 3 independent specialists + senior supervisor, Accuracy Col. 3, 1985–2024; Parente et al., 2021; Ferreira Jr. & Matos, 2026)** | Transition dynamics vary sharply across biomes ($\chi^2 = 1,879, p \approx 0$) and decades (`3.27× → 0.65×`). Rare transitions in Pampa/Pantanal have &lt; 30 events; in Pampa, native grassland (*Formação Campestre*) represents the pastoral matrix (49,918 point-years). | **Biome-Conditioned Linear-Chain CRF** anchored via *Empirical Bayes* ecological priors, evaluated with 127-grouped-chart spatial blocking, design-weighted estimators (Stehman, 2014; Stehman & Foody, 2019), and formal native-grassland validation rules. |
 | **Training Samples (`64k`)** | Used strictly for classifier training (never for accuracy reporting). Upstream RF probabilities over training points are in-sample optimistic (`0.728` vs. `0.644` OOS), motivating **Out-of-Bag (OOB)** probability export in future collections. | Unified Pasture class (cultivated + natural pasture), reserved strictly for training; all accuracy benchmarks rely exclusively on the independent `85k` validation sample. |
-| **Raw Annual Probability Maps (30 m, 42 yrs)** | Quantizing `Int32 (0..10000)` to `uint8 (0..100)` yields `0.24%` mean difference and zero F1 loss while cutting storage ~10×. | Lightweight `uint8` probability representation + sequential block I/O. |
+| **Raw Annual Probability Maps (30 m, 42 yrs)** | Quantizing `Int32 (0..10000)` to `uint8 (0..100)` yields `0.24%` mean difference and zero F1 loss while cutting storage ~10×. | Lightweight `uint8` probability representation + sequential block Input/Output (I/O). |
 | **24-Month Clear-Observation Composites (381 Landsat WRS-2 useful footprints)** | Counting observations without clipping to each scene's useful footprint inflated counts by `1.326×` in sidelap zones; exact clipping exposed 9,288 zero-observation point-years (`14.33%` raw RF error). | National 42-year useful clear-observation stack wired into the **Observation Reliability Gate** (`+6.96 pp` F1 in cloudy years). |
 | **Sentinel-2 10 m Cerrado Probability Maps (176 IBGE charts, 2020–2025)** | Value `0` inside the 176 charts is genuine `0%` probability (`0.000%` true pasture rate); upstream RF memorized exact 10 m sample pixels (`95.56%` at 0 m vs. `86.70%` at 10 m); subtle real chart seams (`6–14 pp`) and farm-track/pivot-ring filaments occur at 10 m. | Unbiased **OOS-10m shifted patch protocol**, `DualRing5x5` encoder, `cohera.tps` Same-Class Border Guard (`|p_A - p_B| < 45 pp`), and **Surgical Filament v2** (`559.96M` road/pivot pixels removed). |
 
@@ -83,7 +85,7 @@ The conventional spatio-temporal median filter (`3×3` pixels in space × `5` ye
 ### Stage 2 — `cohera.guards`: Spatial, Morphological & Temporal Guards
 - **Bilateral Potts-MRF (GPU):** cleans isolated speckle inside homogeneous pastures while stopping immediately at sharp edges in the temporal probability guide.
 - **Temporal Linear Valley Guard (*Frangi Vesselness Filter* + *Black Top-Hat*):** detects narrow dark linear valleys (1–3 pixels) directly from the satellite probability series with multi-year persistence (3 yrs at 30 m; 2 yrs at 10 m), preserving streams, APPs, and highways without relying on external static vector datasets such as OpenStreetMap (avoiding retroactive temporal bias in historical series).
-- **Guarded 8-Connected Sieve & Surgical Filament v2 (10 m):** enforces minimum transition area (`6 px ≈ 0.54 ha` at 30 m; `50/20 px` at 10 m) without filling vetoed pixels, and at 10 m strips long (`≥ 120 m`), skinny (`≤ 34 m`), elongated (`iso ≥ 5.5`) road/carreador/pivot-ring filaments using exact-disk OpenCV morphology (21× faster, bit-for-bit identical).
+- **Guarded 8-Connected Sieve & Surgical Filament v2 (10 m):** enforces minimum transition area (`6 px ≈ 0.54 ha` at 30 m; `50/20 px` at 10 m) without filling vetoed pixels, and at 10 m strips long (`≥ 120 m`), skinny (`≤ 34 m`), elongated (`iso ≥ 5.5`) road/carreador/pivot-ring filaments using exact-disk **Open Source Computer Vision Library (OpenCV)** morphology (21× faster, bit-for-bit identical).
 - **Symmetric Zero-Oscillation Rules & `60% / 40%` Boundary-Year Guards:** eliminates 1-year spikes (`Non-Pasture → Pasture → Non-Pasture`, `208.6×` noise/signal), 1-year dropouts (`Pasture → Non-Pasture → Pasture`, `167.4×`), 2-year dropouts (`Pasture × 2 → Non-Pasture × 2 → Pasture × 2`, `43.8×`), symmetric 2-year false pulses (`Non-Pasture × 2 → Pasture × 2 → Non-Pasture × 2`, `44.3×`), and 3-year gaps inside consolidated pasture (`Pasture × 2 → Non-Pasture × 3 → Pasture × 2`, kept as consolidated Pasture), while applying `≥ 60% / ≤ 40%` raw-probability confirmation at the first and last years of the series.
 
 ![Frangi Vesselness Filter analogy from medical angiography to satellite imagery](figures/nb_04_frangi_medicina_para_satelite.jpg)
@@ -101,7 +103,7 @@ The conventional spatio-temporal median filter (`3×3` pixels in space × `5` ye
 
 ---
 
-## 4. Scientific References (23 Peer-Reviewed Articles, Datasets & Official ATBDs)
+## 4. Scientific References (23 Peer-Reviewed Articles, Datasets & Official Algorithm Theoretical Basis Documents — ATBDs)
 
 1. **Parente, L. L., Mattos, A. P., Baumann, L., Lopes, V., Silva, E. B., Nogueira, S., Mesquita, V. V., & Ferreira, L. G. (2021).** *Shaping the Brazilian landscape: a process driven by land occupation, large-scale deforestation, and rapid agricultural expansion.* **Research Square**. [DOI: 10.21203/rs.3.rs-819697/v1](https://doi.org/10.21203/rs.3.rs-819697/v1) · Public 85,152-sample dataset: [Zenodo 10.5281/zenodo.5136666](https://doi.org/10.5281/zenodo.5136666)
 2. **Ferreira Jr., L., & Matos, A. P. (2026).** *MapBiomas Land Use and Land Cover — Algorithm Theoretical Basis Document (ATBD) — Collection 11 – Accuracy Assessment Appendix* (Version 1, August 2026). LAPIG / UFG & MapBiomas Network.

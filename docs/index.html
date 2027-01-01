@@ -357,14 +357,14 @@
       <!-- Hero -->
       <div class="hero">
         <span class="hero-eyebrow">COHERA · Complete Scientific Methodology · Landsat 30 m &amp; Sentinel-2 10 m</span>
-        <h1>COHERA — Contextual Harmonization &amp; Ecological Regularization Architecture</h1>
+        <h1>Contextual Harmonization &amp; Ecological Regularization Architecture (COHERA)</h1>
         <p>
-          A modular 3-stage hybrid framework (<code>cohera.tlmg</code> + <code>cohera.guards</code> + <code>cohera.tps</code>) for spatio-temporal probabilistic post-processing and seam harmonization of multi-year satellite land-cover probability cubes. Designed to replace rigid multidimensional median filters (<code>5×3×3</code>), COHERA learns biome-specific ecological transitions, preserves narrow rivers, riparian buffers, and roads directly from satellite time series, eliminates <strong>100% of spurious temporal oscillations</strong>, and removes orbital scene/tile seams via <em>Screened Poisson</em>.
+          A modular 3-stage hybrid framework — comprising <strong>Transition Learning Multidimensional Gap (TLMG</strong>, <code>cohera.tlmg</code>), Spatial, Morphological &amp; Temporal Guards (<code>cohera.guards</code>), and <strong>Tile Probability Seam (TPS</strong>, <code>cohera.tps</code>) — for spatio-temporal probabilistic post-processing and seam harmonization of multi-year satellite land-cover probability cubes. Designed to replace rigid multidimensional median filters (<code>5×3×3</code>), COHERA learns biome-specific ecological transitions, preserves narrow rivers, riparian buffers, and roads directly from satellite time series, eliminates <strong>100% of spurious temporal oscillations</strong>, and removes orbital scene/tile seams via <em>Screened Poisson</em>.
         </p>
         <div class="kpi-grid">
           <div class="kpi">
             <div class="kpi-val">82.86% <small style="font-size:.65em">(+2.32 pp)</small></div>
-            <div class="kpi-lbl">Brazil 30 m Pasture F1 (42 yrs, 85k)</div>
+            <div class="kpi-lbl">Brazil 30 m Pasture F1-Score (F1; percentage points, pp)</div>
           </div>
           <div class="kpi">
             <div class="kpi-val">+60% <small style="font-size:.65em">relative</small></div>
@@ -372,7 +372,7 @@
           </div>
           <div class="kpi">
             <div class="kpi-val">93.14% OA · 94.54% UA</div>
-            <div class="kpi-lbl">Sentinel-2 10 m Cerrado v3 (OOS-10m)</div>
+            <div class="kpi-lbl">Overall (OA) &amp; User's Accuracy (UA) · Sentinel-2 10 m Out-of-Sample (OOS-10m)</div>
           </div>
           <div class="kpi">
             <div class="kpi-val">0 Spurious Flickers</div>
@@ -393,7 +393,7 @@
         <div class="cards-2">
           <div class="card">
             <h4>1. Erasure of Narrow Linear Features at 30 m</h4>
-            <p>At Landsat 30 m resolution, a <code>3×3</code> window covers <code>90 × 90 m</code>. A narrow stream with its riparian forest buffer (Permanent Preservation Area — APP) or a rural road occupies only 3 of the 9 pixels, loses the <code>6 vs. 3</code> majority vote, and is swallowed by surrounding pasture. (At Sentinel-2 10 m, <code>3×3</code> spans only 30 m and preserves wider corridors better, yet farm tracks and center-pivot rings are still frequently misclassified by pixelwise RF.)</p>
+            <p>At Landsat 30 m resolution, a <code>3×3</code> window covers <code>90 × 90 m</code>. A narrow stream with its riparian forest buffer — Permanent Preservation Area (APP) — or a rural road occupies only 3 of the 9 pixels, loses the <code>6 vs. 3</code> majority vote, and is swallowed by surrounding pasture. (At Sentinel-2 10 m, <code>3×3</code> spans only 30 m and preserves wider corridors better, yet farm tracks and center-pivot rings are still frequently misclassified by pixelwise RF.)</p>
           </div>
           <div class="card">
             <h4>2. Systematic Lag in Real Land-Cover Changes</h4>
@@ -405,7 +405,7 @@
           </div>
           <div class="card">
             <h4>4. Spurious Oscillations &amp; Orbital Tile Seams</h4>
-            <p>The median still leaves thousands of 1-year flickering artifacts (<code>3,155</code> isolated pulses <em>Non-Pasture → Pasture → Non-Pasture</em> and <code>2,758</code> 1-year dropouts <em>Pasture → Non-Pasture → Pasture</em> in the validation set) and freezes abrupt straight-line steps across Landsat WRS-2 scene borders and IBGE 1:250k charts.</p>
+            <p>The median still leaves thousands of 1-year flickering artifacts (<code>3,155</code> isolated pulses <em>Non-Pasture → Pasture → Non-Pasture</em> and <code>2,758</code> 1-year dropouts <em>Pasture → Non-Pasture → Pasture</em> in the validation set) and freezes abrupt straight-line steps across Landsat Worldwide Reference System 2 (WRS-2) scene borders and Brazilian Institute of Geography and Statistics (IBGE) 1:250,000 topographic charts.</p>
           </div>
         </div>
 
@@ -419,10 +419,10 @@
       <section id="data">
         <h2>2. Data, Validation Protocol &amp; Empirical Findings</h2>
         <p>
-          Every architectural choice in COHERA derives directly from empirical diagnostics conducted on the official LAPIG / MapBiomas reference datasets:
+          Every architectural choice in COHERA derives directly from empirical diagnostics conducted on the official Image Processing and Geographic Information System (GIS) Laboratory (LAPIG) / MapBiomas reference datasets:
         </p>
         <ul>
-          <li><strong>Reference Validation Dataset (85,152 MapBiomas / LAPIG Stratified Random Points, 1985–2024):</strong> Designed via single-stage proportional stratified random sampling across <strong>127 grouped IBGE 1:250,000 topographic charts</strong> (four charts per domain) stratified by <strong>6 EMBRAPA terrain slope classes</strong>, with Bonferroni-corrected sizing (≥ 500 points per grouped chart; ≤ 5% domain margin of error at 95% confidence and ≤ 0.5% national margin of error; Cochran, 1977) — totaling <strong>85,152</strong> Landsat 30 m pixel samples distributed across all six biomes (35,258 Amazon, 21,290 Cerrado, 14,497 Atlantic Forest, 9,738 Caatinga, 2,361 Pampa, and 2,008 Pantanal; in general MapBiomas validation 10,000 Amazon points are set aside for biome training, leaving 75,152). Every point was visually interpreted annually across dry (Jun–Oct) and rainy (Jan–May) Landsat NIR/SWIR1/RED false-color composites, MODIS-NDVI time series, and Google Earth high-resolution imagery via the open-source <a href="https://github.com/lapig-ufg/tvi" target="_blank" rel="noopener"><strong>Temporal Visual Inspection (TVI)</strong></a> platform developed by LAPIG/UFG, evaluated by <strong>three independent interpreters</strong> (majority vote, with full disagreements resolved by a <strong>fourth senior supervisor-interpreter</strong>) and continuously revised through Accuracy Collection 3 (1985–2024). Design-weighted accuracy estimation follows Stehman (2014), Stehman &amp; Foody (2019), Olofsson et al. (2014), and Pontius &amp; Millones (2011) (<a href="https://doi.org/10.21203/rs.3.rs-819697/v1" target="_blank" rel="noopener">Parente et al., 2021</a>; public dataset <a href="https://doi.org/10.5281/zenodo.5136666" target="_blank" rel="noopener">Zenodo 5136666</a>; MapBiomas Collection 11 Accuracy Assessment Appendix — Ferreira Jr. &amp; Matos, 2026).</li>
+          <li><strong>Reference Validation Dataset (85,152 MapBiomas / LAPIG Stratified Random Points, 1985–2024):</strong> Designed via single-stage proportional stratified random sampling across <strong>127 grouped IBGE 1:250,000 topographic charts</strong> (four charts per domain) stratified by <strong>6 Brazilian Agricultural Research Corporation (EMBRAPA) terrain slope classes</strong>, with Bonferroni-corrected sizing (≥ 500 points per grouped chart; ≤ 5% domain margin of error at 95% confidence and ≤ 0.5% national margin of error; Cochran, 1977) — totaling <strong>85,152</strong> Landsat 30 m pixel samples distributed across all six biomes (35,258 Amazon, 21,290 Cerrado, 14,497 Atlantic Forest, 9,738 Caatinga, 2,361 Pampa, and 2,008 Pantanal; in general MapBiomas validation 10,000 Amazon points are set aside for biome training, leaving 75,152). Every point was visually interpreted annually across dry (Jun–Oct) and rainy (Jan–May) Landsat Near-Infrared (NIR), Short-Wave Infrared 1 (SWIR1), and Red (RED) false-color composites, Moderate Resolution Imaging Spectroradiometer (MODIS) Normalized Difference Vegetation Index (NDVI) time series, and Google Earth high-resolution imagery via the open-source <a href="https://github.com/lapig-ufg/tvi" target="_blank" rel="noopener"><strong>Temporal Visual Inspection (TVI)</strong></a> platform developed by LAPIG at the Federal University of Goiás (UFG), evaluated by <strong>three independent interpreters</strong> (majority vote, with full disagreements resolved by a <strong>fourth senior supervisor-interpreter</strong>) and continuously revised through Accuracy Collection 3 (1985–2024). Design-weighted accuracy estimation follows Stehman (2014), Stehman &amp; Foody (2019), Olofsson et al. (2014), and Pontius &amp; Millones (2011) (<a href="https://doi.org/10.21203/rs.3.rs-819697/v1" target="_blank" rel="noopener">Parente et al., 2021</a>; public dataset <a href="https://doi.org/10.5281/zenodo.5136666" target="_blank" rel="noopener">Zenodo 5136666</a>; MapBiomas Collection 11 Accuracy Assessment Appendix — Ferreira Jr. &amp; Matos, 2026).</li>
           <li><strong>Biome-Time Heterogeneity &amp; Sample Sufficiency:</strong> Chi-square testing confirmed strong spatial variation in transition rates across biomes ($\chi^2 = 1,879, p \approx 0$) and across decades (entry-to-exit ratio shifted from <code>3.27×</code> in 1985–95 to <code>0.65×</code> in 2005–15). Under Thompson's (1987) multinomial criterion ($N_{\text{eff}} \ge 510$ per stratum; $\ge 25\text{–}30$ events for rare transitions), sparse strata such as Pampa and Pantanal require <em>Empirical Bayes</em> shrinkage toward ecological priors.</li>
           <li><strong>Unified Pasture Class &amp; Native Grassland (<em>Formação Campestre</em>) Rule:</strong> Cultivated and natural pastures are unified into a single target class. In the <strong>Pampa</strong> biome, native grassland constitutes the pastoral matrix (49,918 point-years) and is treated directly as Pasture; across the other five biomes, pixels predicted as Pasture over native grassland reference points are credited as true positives, while Non-Pasture predictions remain true negatives.</li>
           <li><strong>Validated 8-Bit Quantization:</strong> Compressing raw probability rasters from <code>Int32 (0–10,000)</code> to <code>uint8 (0–100)</code> achieves a ~10× storage reduction with only <code>0.24%</code> mean deviation and zero F1 loss.</li>
@@ -435,7 +435,7 @@
       <section id="architecture">
         <h2>3. 3-Stage Modular Architecture</h2>
         <p>
-          <strong>COHERA</strong> separates temporal transition learning, spatial/morphological integrity, and cross-tile harmonization into three composable submodules: <code>cohera.tlmg</code> (Stage 1), <code>cohera.guards</code> (Stage 2), and <code>cohera.tps</code> (Stage 3, optional and also usable standalone on any per-scene/per-chart probability mosaic).
+          <strong>COHERA</strong> separates temporal transition learning, spatial/morphological integrity, and cross-tile harmonization into three composable submodules: <code>cohera.tlmg</code> (Stage 1 — <strong>Bidirectional Gated Recurrent Unit (BiGRU)</strong> + Multi-Head Self-Attention + biome-conditioned <strong>Conditional Random Field (CRF)</strong>), <code>cohera.guards</code> (Stage 2 — bilateral <strong>Potts Markov Random Field (MRF)</strong>, linear valley protection, surgical road filtering, and temporal oscillation guards), and <code>cohera.tps</code> (Stage 3, optional and also usable standalone on any per-scene/per-chart probability mosaic via a <strong>Screened Poisson Partial Differential Equation (PDE)</strong>).
         </p>
 
         <figure>
@@ -485,7 +485,7 @@ flowchart TD
 
         <h3 id="encoder">4.1. Explicit Center-Contrast Spatial Encoder</h3>
         <p>
-          Rather than applying wide spatial convolutions that dilate pasture across rivers and roads, the encoder separates the center pixel $c_t$ from surrounding context rings:
+          Rather than applying wide spatial convolutions that dilate pasture across rivers and roads, the encoder separates the center pixel $c_t$ from surrounding context rings and projects the contrast vector through a <strong>Multilayer Perceptron (MLP)</strong>:
         </p>
         <div class="math-box">
           <div class="eq-label">Landsat 30 m — Contrast3x3SpatialEncoder (90 × 90 m)</div>
@@ -533,10 +533,10 @@ flowchart TD
       <section id="stage2">
         <h2>5. Stage 2 — <code>cohera.guards</code>: Spatial &amp; Morphological Integrity Guards</h2>
         <p>
-          To suppress residual spatial speckle without eroding cropland borders, riparian buffers, or road networks, Stage 2 (<code>cohera.guards</code>) combines four guards computed exclusively from the satellite probability time series itself. External static vector datasets without temporal provenance (such as <em>OpenStreetMap</em> — OSM) were <strong>not used</strong> in production to prevent retroactive temporal bias across agricultural frontiers and unconsolidated areas.
+          To suppress residual spatial speckle without eroding cropland borders, riparian buffers, or road networks, Stage 2 (<code>cohera.guards</code>) combines four guards computed exclusively from the satellite probability time series itself. External static vector datasets without temporal provenance — such as <em>OpenStreetMap</em> (OSM) — were <strong>not used</strong> in production to prevent retroactive temporal bias across agricultural frontiers and unconsolidated areas.
         </p>
 
-        <h3 id="mrf">5.1. Edge-Aware Bilateral Potts-MRF (GPU)</h3>
+        <h3 id="mrf">5.1. Edge-Aware Bilateral Potts-MRF on Graphics Processing Unit (GPU)</h3>
         <p>
           Salt-and-pepper noise inside homogeneous pasture blocks is removed via $K$ mean-field iterations of a 2D Potts Markov Random Field whose 8-neighbor coupling weights decay exponentially across real edges in the temporal guide field $G$ (<code>raw_tmed5</code> at 30 m; <code>raw_tmed3</code> at 10 m):
         </p>
@@ -594,7 +594,7 @@ flowchart TD
           \end{cases}$$
         </div>
         <p>
-          <strong>21× Exact-Disk Production Optimization:</strong> replacing dual SciPy Euclidean distance transforms with the exact discrete disk identity in OpenCV ($dx^2+dy^2 < 6.25$ for `5×5` erosion; $dx^2+dy^2 \le 9.0$ for `7×7` dilation) plus vectorized connected-component statistics delivers <strong>21.6× CPU speedup</strong> with <strong><code>0</code> pixel discrepancy across 17.3M pixels</strong> (bit-for-bit identical, with automatic SciPy fallback). Across all 6 Sentinel-2 Cerrado years (2020–2025, 176 charts), Filament v2 stripped <strong><code>559.96M</code> road/pivot-ring pixels</strong> with only <code>0.04%</code> touch in dense cattle regions while lifting <code>85k</code> User's Accuracy (<code>+0.42 pp</code>).
+          <strong>21× Exact-Disk Production Optimization:</strong> replacing dual SciPy Euclidean distance transforms with the exact discrete disk identity in the <strong>Open Source Computer Vision Library (OpenCV)</strong> ($dx^2+dy^2 < 6.25$ for `5×5` erosion; $dx^2+dy^2 \le 9.0$ for `7×7` dilation) plus vectorized connected-component statistics delivers <strong>21.6× Central Processing Unit (CPU) speedup</strong> with <strong><code>0</code> pixel discrepancy across 17.3M pixels</strong> (bit-for-bit identical, with automatic SciPy fallback). Across all 6 Sentinel-2 Cerrado years (2020–2025, 176 charts), Filament v2 stripped <strong><code>559.96M</code> road/pivot-ring pixels</strong> with only <code>0.04%</code> touch in dense cattle regions while lifting <code>85k</code> User's Accuracy (<code>+0.42 pp</code>).
         </p>
 
         <figure>
@@ -665,7 +665,7 @@ flowchart TD
                 </td>
                 <td>3-year gap in consolidated pasture ($T \ge 7$)</td>
                 <td class="num"><strong>20.1×</strong></td>
-                <td>Always filled as consolidated Pasture (including short ILP cycles; optional probability gate available)</td>
+                <td>Always filled as consolidated Pasture (including short Crop–Livestock Integration — ILP — cycles; optional probability gate available)</td>
               </tr>
               <tr>
                 <td>
@@ -711,7 +711,7 @@ flowchart TD
           Applying seam correction <em>before</em> the temporal network (pre-TLMG) allowed the <code>BiGRU + CRF</code> to re-amplify a residual <code>0.72</code> log-odds step to <code>4.51</code> log-odds (leaving a <code>38.4 pp</code> binary jump). Furthermore, computing $\mathrm{logit}(\overline{P})$ from spatially averaged probabilities severely underestimates steps due to <strong>Jensen's inequality</strong>. Running <strong>2 iterative post-TLMG passes</strong> over the true <strong>pixelwise median log-odds</strong> $\mathrm{median}(\mathrm{logit}(P_{30\text{m}}))$ on a <code>960 m</code> coarse grid reduced the extreme binary seam from <code>53.2 pp → 17.1 pp (−68%)</code> with zero GPU re-inference.
         </div>
 
-        <h3 id="tps-pde">6.2. Exact-BC Screened Poisson Partial Differential Equation</h3>
+        <h3 id="tps-pde">6.2. Exact Boundary-Condition Screened Poisson Partial Differential Equation (PDE)</h3>
         <p>
           Let $u(x,y) = \mathrm{median}(\mathrm{logit}(P))$ denote the coarse-grid log-odds field (`960 m`) and $T(x,y)$ the scene/chart ID. Along every border edge $e = (p, q)$ where $T(p) \neq T(q)$, we estimate the artificial step $\Delta_e$ from parallel boundary strips and solve for a smooth continuous offset field $\delta(x,y)$ via a sparse <strong>Screened Poisson PDE</strong> (direct solver <code>scipy.sparse.linalg.spsolve</code>, solving all of Brazil in &lt; 2 s):
         </p>
@@ -793,11 +793,14 @@ flowchart TD
         </div>
 
         <div class="tab-panel active" id="tab-l30">
+          <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:10px;">
+            Metrics report design-weighted <strong>Overall Accuracy (OA)</strong>, <strong>F1-Score (F1)</strong>, <strong>User's Accuracy (UA)</strong>, <strong>Producer's Accuracy (PA)</strong>, and <strong>Intersection over Union (IoU)</strong> across all 85,152 LAPIG reference points.
+          </p>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Pipeline (Brazil 1984–2025, 85,152 pts <code>PESO_AMOS</code>)</th>
+                  <th>Pipeline (Brazil 1984–2025, 85,152 design-weighted pts)</th>
                   <th class="num">OA (%)</th>
                   <th class="num">F1 (%)</th>
                   <th class="num">UA (%)</th>
@@ -917,15 +920,15 @@ flowchart TD
 
       <!-- 9. GEE RF Anti-Road Guidelines -->
       <section id="rf-gee">
-        <h2>9. Upstream GEE Random Forest Guidelines (Mitigating Road Insertions at Source)</h2>
+        <h2>9. Upstream Google Earth Engine (GEE) Random Forest Guidelines (Mitigating Road Insertions at Source)</h2>
         <p>
-          Alongside local morphological post-processing (<code>Filament v2</code>), we ran a controlled A/B/C/D Google Earth Engine Random Forest benchmark (IBGE chart <code>SD-22-Y-D</code>, 602 OOS training points + 386 road candidates, <strong>without heavy spatial focal kernels</strong>) to diagnose why farm roads enter 10 m pasture maps and how to address them upstream:
+          Alongside local morphological post-processing (<code>Filament v2</code>), we ran a controlled A/B/C/D Google Earth Engine (GEE) Random Forest (RF) benchmark (IBGE chart <code>SD-22-Y-D</code>, 602 OOS training points + 386 road candidates, <strong>without heavy spatial focal kernels</strong>) to diagnose why farm roads enter 10 m pasture maps and how to address them upstream:
         </p>
         <ul>
-          <li><strong>Spectral Overlap (Bare Road vs. Degraded Pasture):</strong> compacted lateritic dirt roads (<code>NDVI_p50 = 0.281, BSI_p90 = 0.200</code>) heavily overlap degraded pastures (<code>NDVI_p50 = 0.396, BSI_p90 = 0.182</code>) under pixelwise classification.</li>
-          <li><strong>Spatialized Outlier Filtering on Road Vectors:</strong> applying a spectral anti-pasture guard + local <code>BSI</code> peak snapping + spatialized <code>MAD ≤ 2.5</code> outlier filter beat unfiltered road vectors by <strong><code>+0.66 pp</code> F1 and <code>+1.54 pp</code> PA</strong>, neutralizing misregistered IBGE/OSM road geometries.</li>
+          <li><strong>Spectral Overlap (Bare Road vs. Degraded Pasture):</strong> compacted lateritic dirt roads (<code>NDVI_p50 = 0.281</code>, <strong>Bare Soil Index (BSI)</strong> <code>BSI_p90 = 0.200</code>) heavily overlap degraded pastures (<code>NDVI_p50 = 0.396, BSI_p90 = 0.182</code>) under pixelwise classification.</li>
+          <li><strong>Spatialized Outlier Filtering on Road Vectors:</strong> applying a spectral anti-pasture guard + local <code>BSI</code> peak snapping + spatialized <strong>Median Absolute Deviation (MAD)</strong> (<code>MAD ≤ 2.5</code>) outlier filter beat unfiltered road vectors by <strong><code>+0.66 pp</code> F1 and <code>+1.54 pp</code> PA</strong>, neutralizing misregistered IBGE/OSM road geometries.</li>
           <li><strong>Optimal Negative Dose in RF Training:</strong> inject <strong><code>3%–5%</code></strong> road hard-negatives (doses &gt; 10% erode degraded-pasture recall).</li>
-          <li><strong>Recommended Upstream GEE Script Fixes:</strong> remove raw <code>getLatLong</code> features (causes single-pixel memorization), raise <code>minLeafPopulation</code> from <code>1 → 5</code>, fix <code>SATVI</code> <code>0..1</code> reflectance scaling, and add lightweight bare-soil/built-up indices (<code>BSI</code>, <code>NDBI</code>, <code>ndvi_all_p10</code>).</li>
+          <li><strong>Recommended Upstream GEE Script Fixes:</strong> remove raw <code>getLatLong</code> features (causes single-pixel memorization), raise <code>minLeafPopulation</code> from <code>1 → 5</code>, fix <strong>Soil-Adjusted Total Vegetation Index (SATVI)</strong> <code>0..1</code> reflectance scaling, and add lightweight bare-soil/built-up indices (<code>BSI</code>, <strong>Normalized Difference Built-up Index (NDBI)</strong>, <code>ndvi_all_p10</code>).</li>
         </ul>
 
         <figure>
@@ -936,7 +939,7 @@ flowchart TD
 
       <!-- 10. Installation & Usage -->
       <section id="usage">
-        <h2>10. Installation, Python API &amp; CLI</h2>
+        <h2>10. Installation, Python Application Programming Interface (API) &amp; Command-Line Interface (CLI)</h2>
         <pre><code>git clone https://github.com/vieiramesquita/COHERA.git
 cd COHERA
 pip install -e .
@@ -975,7 +978,7 @@ delta_total, d_pass1, d_pass2 = tps.solve_two_pass_tps(
 
       <!-- 11. References -->
       <section id="references">
-        <h2>11. Scientific References (23 Peer-Reviewed Articles, Datasets &amp; Official ATBDs)</h2>
+        <h2>11. Scientific References (23 Peer-Reviewed Articles, Datasets &amp; Official Algorithm Theoretical Basis Documents — ATBDs)</h2>
         <ul class="ref-list">
           <li>
             <span class="ref-tag">85k Validation Dataset &amp; TVI Protocol</span><br />
@@ -1022,7 +1025,7 @@ delta_total, d_pass1, d_pass2 = tps.solve_two_pass_tps(
             <strong>Thompson, S. K. (1987).</strong> Sample Size for Estimating Multinomial Proportions. <em>The American Statistician</em>, 41(1), 42–46. <a href="https://doi.org/10.1080/00031305.1987.10475440" target="_blank" rel="noopener">DOI: 10.1080/00031305.1987.10475440</a>
           </li>
           <li>
-            <span class="ref-tag">Temporal Stabilization (HMM)</span><br />
+            <span class="ref-tag">Temporal Stabilization — Hidden Markov Model (HMM)</span><br />
             <strong>Abercrombie, S. P., &amp; Friedl, M. A. (2016).</strong> Improving the Consistency of Multitemporal Land Cover Maps Using a Hidden Markov Model. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 54(2), 703–713. <a href="https://doi.org/10.1109/TGRS.2015.2463689" target="_blank" rel="noopener">DOI: 10.1109/TGRS.2015.2463689</a>
           </li>
           <li>

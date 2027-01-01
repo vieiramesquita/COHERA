@@ -5,18 +5,20 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
 
-**COHERA** (*Contextual Harmonization & Ecological Regularization Architecture*) is a modular 3-stage framework for spatio-temporal probabilistic post-processing and seam harmonization of multi-year satellite land-cover probability cubes (**Landsat 30 m** and **Sentinel-2 10 m**). Developed and benchmarked on **MapBiomas** national pasture mapping across Brazil, it is general-purpose and applicable to any probabilistic land-cover class.
+The **Contextual Harmonization & Ecological Regularization Architecture (COHERA)** is a modular 3-stage framework for spatio-temporal probabilistic post-processing and seam harmonization of multi-year satellite land-cover probability cubes (**Landsat 30 m** and **Sentinel-2 10 m**). Developed and benchmarked on **MapBiomas** national pasture mapping across Brazil, it is general-purpose and applicable to any probabilistic land-cover class.
 
 Replacing traditional multidimensional median filters (`5×3×3`), **COHERA** integrates three complementary submodules:
-1. **`cohera.tlmg` — Stage 1 (*Transition Learning Multidimensional Gap*):** center-contrast spatial encoder (`Contrast3x3` at 30 m; `DualRing5x5` at 10 m), clear-observation reliability gate (24-month useful-scene observation counts), `BiGRU + Self-Attention`, and biome-conditioned `Linear-Chain CRF`.
-2. **`cohera.guards` — Stage 2 (Spatial, Morphological & Temporal Guards):** edge-aware bilateral *Potts-MRF*, persistent center-pixel veto, temporal linear valley guard (*Frangi Vesselness* + *Black Top-Hat*), guarded 8-connected sieve, surgical **Filament v2** road/pivot-ring filter (10 m), symmetric oscillation suppression (1- and 2-year isolated pulses/dropouts, plus 3-year gaps kept as consolidated pasture), and `60% / 40%` raw-probability boundary-year guards.
-3. **`cohera.tps` — Stage 3 (Optional / Standalone — *Tile Probability Seam*):** radiometric and model seam harmonization across orbital tiling grids (Landsat WRS-2 scenes and IBGE 1:250k charts) via 2-pass exact-BC *Screened Poisson* in pixelwise median log-odds with a *Step-vs-Slope* guard and zero spatial blurring.
+1. **`cohera.tlmg` — Stage 1 (Transition Learning Multidimensional Gap — TLMG):** center-contrast spatial encoder (`Contrast3x3` at 30 m; `DualRing5x5` at 10 m), clear-observation reliability gate (24-month useful-scene observation counts), **Bidirectional Gated Recurrent Unit (BiGRU)** with Multi-Head Self-Attention, and biome-conditioned **Linear-Chain Conditional Random Field (CRF)**.
+2. **`cohera.guards` — Stage 2 (Spatial, Morphological & Temporal Guards):** edge-aware bilateral **Potts Markov Random Field (MRF)**, persistent center-pixel veto, temporal linear valley guard (*Frangi Vesselness* + *Black Top-Hat*), guarded 8-connected sieve, surgical **Filament v2** road/pivot-ring filter (10 m), symmetric oscillation suppression (1- and 2-year isolated pulses/dropouts, plus 3-year gaps kept as consolidated pasture), and `60% / 40%` raw-probability boundary-year guards.
+3. **`cohera.tps` — Stage 3 (Optional / Standalone — Tile Probability Seam — TPS):** radiometric and model seam harmonization across orbital tiling grids — Landsat **Worldwide Reference System 2 (WRS-2)** scenes and **Brazilian Institute of Geography and Statistics (IBGE)** 1:250,000 charts — via 2-pass exact boundary-condition *Screened Poisson* in pixelwise median log-odds with a *Step-vs-Slope* guard and zero spatial blurring.
 
-> 📖 **Full methodology, mathematical formulation, interactive diagrams, visual proofs, and 23 verified DOI references, datasets & official ATBDs:** visit **[vieiramesquita.github.io/COHERA](https://vieiramesquita.github.io/COHERA/)** (or read the [Executive & Scientific Guide](docs/EXECUTIVE_SCIENTIFIC_GUIDE.md)).
+> 📖 **Full methodology, mathematical formulation, interactive diagrams, visual proofs, and 23 verified Digital Object Identifier (DOI) references, datasets & official Algorithm Theoretical Basis Documents (ATBDs):** visit **[vieiramesquita.github.io/COHERA](https://vieiramesquita.github.io/COHERA/)** (or read the [Executive & Scientific Guide](docs/EXECUTIVE_SCIENTIFIC_GUIDE.md)).
 
 ---
 
 ## Key Audited Results
+
+Metrics below report **Overall Accuracy (OA)**, **F1-Score (F1)**, **User's Accuracy (UA)**, **Producer's Accuracy (PA)**, and **Out-of-Sample (OOS)** Sentinel-2 10 m evaluation across the independent MapBiomas validation sample (`85k`):
 
 | Sensor / Scope | Pipeline | OA (`85k`) | F1 (`85k`) | UA (`85k`) | PA (`85k`) | Entry (`0 → 1`) / Exit (`1 → 0`) | Spurious Oscillations |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -25,7 +27,7 @@ Replacing traditional multidimensional median filters (`5×3×3`), **COHERA** in
 | **Sentinel-2 10 m** · Cerrado (2020–2025, OOS-10m) | Legacy `5×3×3` Median | 92.86% | 87.84% | 94.40% | 82.14% | 38.12% / 31.68% | `63` |
 | **Sentinel-2 10 m** · Cerrado (2020–2025, OOS-10m) | **`COHERA-S2 v3`** | **93.14%** | **88.36%** (`+0.52`) | **94.54%** | **82.94%** | **37.93% / 32.53%** | **`0`** |
 
-> *Validation basis:* all accuracy metrics above are computed on the **85,152** MapBiomas/LAPIG stratified random reference points (127 grouped IBGE 1:250k charts × 6 EMBRAPA slope classes; visually interpreted annually for 1985–2024 via the LAPIG/UFG **Temporal Visual Inspection — TVI** platform by three independent interpreters plus a senior supervisor; [Parente et al., 2021](https://doi.org/10.21203/rs.3.rs-819697/v1); [Zenodo dataset](https://doi.org/10.5281/zenodo.5136666); Ferreira Jr. & Matos, 2026 — MapBiomas Col. 11 Accuracy Assessment Appendix).
+> *Validation basis:* all accuracy metrics above are computed on the **85,152** MapBiomas / **Image Processing and Geographic Information System (GIS) Laboratory (LAPIG)** stratified random reference points (127 grouped IBGE 1:250,000 charts × 6 **Brazilian Agricultural Research Corporation (EMBRAPA)** slope classes; visually interpreted annually for 1985–2024 via the LAPIG / **Federal University of Goiás (UFG)** **Temporal Visual Inspection (TVI)** platform by three independent interpreters plus a senior supervisor; [Parente et al., 2021](https://doi.org/10.21203/rs.3.rs-819697/v1); [Zenodo dataset](https://doi.org/10.5281/zenodo.5136666); Ferreira Jr. & Matos, 2026 — MapBiomas Collection 11 Accuracy Assessment Appendix).
 
 ---
 
@@ -52,7 +54,7 @@ clean_series = guards.enforce_zero_oscillations(
     remove_001100=True, boundary_hi=0.60, boundary_lo=0.40,
 )
 
-# Stage 3 (integrated or standalone): TPS — Tile Probability Seam
+# Stage 3 (integrated or standalone): Tile Probability Seam (TPS)
 delta, d1, d2 = tps.solve_two_pass_tps(
     tile_ids=scene_grid_960m,
     prob_sub_u8=prob_240m_nearest,
@@ -67,8 +69,8 @@ delta, d1, d2 = tps.solve_two_pass_tps(
 
 - `cohera.tlmg` — Stage 1 neural sequence + biome-conditioned CRF models (`TLMG_L30_BiGRU_CRF`, `TLMG_S2_BiGRU_CRF`).
 - `cohera.guards` — Stage 2 bilateral Potts-MRF, temporal Frangi + Black Top-Hat, guarded sieve, Filament v2 road filter, symmetric zero-oscillation rules, and `60% / 40%` boundary-year guards.
-- `cohera.tps` — Stage 3 / standalone *Tile Probability Seam* (2-pass Screened Poisson in pixelwise median log-odds).
-- `cohera.presets` & `cohera` CLI — Built-in `landsat30` and `sentinel2_10m` presets and ecological priors.
+- `cohera.tps` — Stage 3 / standalone *Tile Probability Seam* (TPS; 2-pass Screened Poisson in pixelwise median log-odds).
+- `cohera.presets` & `cohera` **Command-Line Interface (CLI)** — Built-in `landsat30` and `sentinel2_10m` presets and ecological priors.
 
 ## License
 
