@@ -12,7 +12,7 @@ Replacing traditional multidimensional median filters (`5×3×3`), **COHERA** in
 2. **`cohera.guards` — Stage 2 (Spatial, Morphological & Temporal Guards):** edge-aware bilateral *Potts-MRF*, persistent center-pixel veto, temporal linear valley guard (*Frangi Vesselness* + *Black Top-Hat*), guarded 8-connected sieve, surgical **Filament v2** road/pivot-ring filter (10 m), symmetric oscillation suppression (1- and 2-year isolated pulses/dropouts, plus 3-year gaps kept as consolidated pasture), and `60% / 40%` raw-probability boundary-year guards.
 3. **`cohera.tps` — Stage 3 (Optional / Standalone — *Tile Probability Seam*):** radiometric and model seam harmonization across orbital tiling grids (Landsat WRS-2 scenes and IBGE 1:250k charts) via 2-pass exact-BC *Screened Poisson* in pixelwise median log-odds with a *Step-vs-Slope* guard and zero spatial blurring.
 
-> 📖 **Full methodology, mathematical formulation, interactive diagrams, visual proofs, and 16 verified DOI references:** visit **[vieiramesquita.github.io/COHERA](https://vieiramesquita.github.io/COHERA/)** (or read the [Executive & Scientific Guide](docs/EXECUTIVE_SCIENTIFIC_GUIDE.md)).
+> 📖 **Full methodology, mathematical formulation, interactive diagrams, visual proofs, and 23 verified DOI references, datasets & official ATBDs:** visit **[vieiramesquita.github.io/COHERA](https://vieiramesquita.github.io/COHERA/)** (or read the [Executive & Scientific Guide](docs/EXECUTIVE_SCIENTIFIC_GUIDE.md)).
 
 ---
 
@@ -24,6 +24,8 @@ Replacing traditional multidimensional median filters (`5×3×3`), **COHERA** in
 | **Landsat 30 m** · Brazil (1984–2025) | **`COHERA-L30 v2`** | **92.91%** | **82.86%** (`+2.32`) | **89.26%** | **77.32%** | **41.84% / 25.67%** | **`0`** |
 | **Sentinel-2 10 m** · Cerrado (2020–2025, OOS-10m) | Legacy `5×3×3` Median | 92.86% | 87.84% | 94.40% | 82.14% | 38.12% / 31.68% | `63` |
 | **Sentinel-2 10 m** · Cerrado (2020–2025, OOS-10m) | **`COHERA-S2 v3`** | **93.14%** | **88.36%** (`+0.52`) | **94.54%** | **82.94%** | **37.93% / 32.53%** | **`0`** |
+
+> *Validation basis:* all accuracy metrics above are computed on the **85,152** MapBiomas/LAPIG stratified random reference points (127 grouped IBGE 1:250k charts × 6 EMBRAPA slope classes; visually interpreted annually for 1985–2024 via the LAPIG/UFG **Temporal Visual Inspection — TVI** platform by three independent interpreters plus a senior supervisor; [Parente et al., 2021](https://doi.org/10.21203/rs.3.rs-819697/v1); [Zenodo dataset](https://doi.org/10.5281/zenodo.5136666); Ferreira Jr. & Matos, 2026 — MapBiomas Col. 11 Accuracy Assessment Appendix).
 
 ---
 

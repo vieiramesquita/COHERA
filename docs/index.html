@@ -349,7 +349,7 @@
       <a class="toc-link" href="#results">8. National &amp; Cerrado Audit</a>
       <a class="toc-link" href="#rf-gee">9. GEE RF Anti-Road Guidelines</a>
       <a class="toc-link" href="#usage">10. Installation, Python &amp; CLI</a>
-      <a class="toc-link" href="#references">11. References (16 DOIs)</a>
+      <a class="toc-link" href="#references">11. References (23 Citations)</a>
     </nav>
 
     <!-- Main Documentation -->
@@ -422,7 +422,7 @@
           Every architectural choice in COHERA derives directly from empirical diagnostics conducted on the official LAPIG / MapBiomas reference datasets:
         </p>
         <ul>
-          <li><strong>Reference Validation Dataset (85k LAPIG Samples):</strong> 85,152 <em>stratified random samples visually interpreted by 3 specialists on Landsat imagery and consolidated by a supervisor</em> (1985–2024), evaluated using official design weights following Olofsson et al. (2014).</li>
+          <li><strong>Reference Validation Dataset (85,152 MapBiomas / LAPIG Stratified Random Points, 1985–2024):</strong> Designed via single-stage proportional stratified random sampling across <strong>127 grouped IBGE 1:250,000 topographic charts</strong> (four charts per domain) stratified by <strong>6 EMBRAPA terrain slope classes</strong>, with Bonferroni-corrected sizing (≥ 500 points per grouped chart; ≤ 5% domain margin of error at 95% confidence and ≤ 0.5% national margin of error; Cochran, 1977) — totaling <strong>85,152</strong> Landsat 30 m pixel samples distributed across all six biomes (35,258 Amazon, 21,290 Cerrado, 14,497 Atlantic Forest, 9,738 Caatinga, 2,361 Pampa, and 2,008 Pantanal; in general MapBiomas validation 10,000 Amazon points are set aside for biome training, leaving 75,152). Every point was visually interpreted annually across dry (Jun–Oct) and rainy (Jan–May) Landsat NIR/SWIR1/RED false-color composites, MODIS-NDVI time series, and Google Earth high-resolution imagery via the open-source <a href="https://github.com/lapig-ufg/tvi" target="_blank" rel="noopener"><strong>Temporal Visual Inspection (TVI)</strong></a> platform developed by LAPIG/UFG, evaluated by <strong>three independent interpreters</strong> (majority vote, with full disagreements resolved by a <strong>fourth senior supervisor-interpreter</strong>) and continuously revised through Accuracy Collection 3 (1985–2024). Design-weighted accuracy estimation follows Stehman (2014), Stehman &amp; Foody (2019), Olofsson et al. (2014), and Pontius &amp; Millones (2011) (<a href="https://doi.org/10.21203/rs.3.rs-819697/v1" target="_blank" rel="noopener">Parente et al., 2021</a>; public dataset <a href="https://doi.org/10.5281/zenodo.5136666" target="_blank" rel="noopener">Zenodo 5136666</a>; MapBiomas Collection 11 Accuracy Assessment Appendix — Ferreira Jr. &amp; Matos, 2026).</li>
           <li><strong>Biome-Time Heterogeneity &amp; Sample Sufficiency:</strong> Chi-square testing confirmed strong spatial variation in transition rates across biomes ($\chi^2 = 1,879, p \approx 0$) and across decades (entry-to-exit ratio shifted from <code>3.27×</code> in 1985–95 to <code>0.65×</code> in 2005–15). Under Thompson's (1987) multinomial criterion ($N_{\text{eff}} \ge 510$ per stratum; $\ge 25\text{–}30$ events for rare transitions), sparse strata such as Pampa and Pantanal require <em>Empirical Bayes</em> shrinkage toward ecological priors.</li>
           <li><strong>Unified Pasture Class &amp; Native Grassland (<em>Formação Campestre</em>) Rule:</strong> Cultivated and natural pastures are unified into a single target class. In the <strong>Pampa</strong> biome, native grassland constitutes the pastoral matrix (49,918 point-years) and is treated directly as Pasture; across the other five biomes, pixels predicted as Pasture over native grassland reference points are credited as true positives, while Non-Pasture predictions remain true negatives.</li>
           <li><strong>Validated 8-Bit Quantization:</strong> Compressing raw probability rasters from <code>Int32 (0–10,000)</code> to <code>uint8 (0–100)</code> achieves a ~10× storage reduction with only <code>0.24%</code> mean deviation and zero F1 loss.</li>
@@ -975,8 +975,36 @@ delta_total, d_pass1, d_pass2 = tps.solve_two_pass_tps(
 
       <!-- 11. References -->
       <section id="references">
-        <h2>11. Scientific References (16 Peer-Reviewed Articles Verified via OpenAlex / DOI)</h2>
+        <h2>11. Scientific References (23 Peer-Reviewed Articles, Datasets &amp; Official ATBDs)</h2>
         <ul class="ref-list">
+          <li>
+            <span class="ref-tag">85k Validation Dataset &amp; TVI Protocol</span><br />
+            <strong>Parente, L. L., Mattos, A. P., Baumann, L., Lopes, V., Silva, E. B., Nogueira, S., Mesquita, V. V., &amp; Ferreira, L. G. (2021).</strong> Shaping the Brazilian landscape: a process driven by land occupation, large-scale deforestation, and rapid agricultural expansion. <em>Research Square</em>. <a href="https://doi.org/10.21203/rs.3.rs-819697/v1" target="_blank" rel="noopener">DOI: 10.21203/rs.3.rs-819697/v1</a> · Public 85,152-sample dataset: <a href="https://doi.org/10.5281/zenodo.5136666" target="_blank" rel="noopener">Zenodo: 10.5281/zenodo.5136666</a>
+          </li>
+          <li>
+            <span class="ref-tag">MapBiomas Col. 11 Accuracy ATBD</span><br />
+            <strong>Ferreira Jr., L., &amp; Matos, A. P. (2026).</strong> MapBiomas Land Use and Land Cover — Algorithm Theoretical Basis Document (ATBD) — Collection 11 – Accuracy Assessment Appendix (Version 1, August 2026). LAPIG / UFG &amp; MapBiomas Network. <a href="https://brasil.mapbiomas.org/en/analise-de-acuracia/" target="_blank" rel="noopener">brasil.mapbiomas.org/en/analise-de-acuracia/</a>
+          </li>
+          <li>
+            <span class="ref-tag">MapBiomas 10 m Col. 4 ATBD</span><br />
+            <strong>MapBiomas Network (2026).</strong> MapBiomas 10-meters Algorithm Theoretical Basis Document (ATBD) — Collection 4 (Version 1.1, August 2026). <a href="https://brasil.mapbiomas.org/en/mapbiomas-cobertura-10m/" target="_blank" rel="noopener">brasil.mapbiomas.org/en/mapbiomas-cobertura-10m/</a>
+          </li>
+          <li>
+            <span class="ref-tag">Stratified Sampling Theory</span><br />
+            <strong>Cochran, W. G. (1977).</strong> <em>Sampling Techniques</em> (3rd ed.). New York: John Wiley &amp; Sons.
+          </li>
+          <li>
+            <span class="ref-tag">Stratified Map Accuracy Estimation</span><br />
+            <strong>Stehman, S. V. (2014).</strong> Estimating area and map accuracy for stratified random sampling when the strata are different from the map classes. <em>International Journal of Remote Sensing</em>, 35(13), 4923–4939. <a href="https://doi.org/10.1080/01431161.2014.930207" target="_blank" rel="noopener">DOI: 10.1080/01431161.2014.930207</a>
+          </li>
+          <li>
+            <span class="ref-tag">Rigorous Accuracy Assessment</span><br />
+            <strong>Stehman, S. V., &amp; Foody, G. M. (2019).</strong> Key issues in rigorous accuracy assessment of land cover products. <em>Remote Sensing of Environment</em>, 231, 111199. <a href="https://doi.org/10.1016/j.rse.2019.05.018" target="_blank" rel="noopener">DOI: 10.1016/j.rse.2019.05.018</a>
+          </li>
+          <li>
+            <span class="ref-tag">Quantity &amp; Allocation Disagreement</span><br />
+            <strong>Pontius Jr., R. G., &amp; Millones, M. (2011).</strong> Death to Kappa: birth of quantity disagreement and allocation disagreement for accuracy assessment. <em>International Journal of Remote Sensing</em>, 32(15), 4407–4429. <a href="https://doi.org/10.1080/01431161.2011.552923" target="_blank" rel="noopener">DOI: 10.1080/01431161.2011.552923</a>
+          </li>
           <li>
             <span class="ref-tag">MapBiomas Pasture 30 m</span><br />
             <strong>Parente, L. L., Mesquita, V. V., Miziara, F., Baumann, L. R. F., &amp; Ferreira, L. G. (2019).</strong> Assessing the pasturelands and livestock dynamics in Brazil, from 1985 to 2017: A novel approach based on high spatial resolution imagery and Google Earth Engine cloud computing. <em>Remote Sensing of Environment</em>, 232, 111301. <a href="https://doi.org/10.1016/j.rse.2019.111301" target="_blank" rel="noopener">DOI: 10.1016/j.rse.2019.111301</a>
