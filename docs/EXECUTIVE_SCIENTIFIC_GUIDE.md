@@ -10,10 +10,10 @@
 | :--- | :--- | :--- |
 | **COHERA** | *Contextual Harmonization & Ecological Regularization Architecture* | Complete 3-stage spatio-temporal post-processing and seam harmonization framework. |
 | **TLMG** | *Transition Learning Multidimensional Gap* (`cohera.tlmg`) | Stage 1 neural sequence + biome CRF module that learns real ecological transitions and cloud reliability. |
-| **Guards** | Spatial & Morphological Guards (`cohera.guards`) | Stage 2 edge-aware cleaning, linear valley protection (*Frangi* + *Top-Hat*), Filament v2 road filter, and strict zero oscillations. |
+| **Guards** | Spatial, Morphological & Temporal Guards (`cohera.guards`) | Stage 2 edge-aware cleaning, linear valley protection (*Frangi* + *Top-Hat*), Filament v2 road filter, symmetric oscillation suppression, and `60% / 40%` boundary guards. |
 | **TPS** | *Tile Probability Seam* (`cohera.tps`) | Stage 3 (optional / standalone) Screened Poisson module that removes straight-line seams across orbital scenes/charts without blurring. |
 | **APP** | Permanent Preservation Area (*Área de Preservação Permanente*) | Narrow riparian forest corridors along rivers and creeks protected by Brazilian law. |
-| **RF** | *Random Forest* | Per-year/per-scene classifier generating raw annual probability maps (`1-RAW` / `mainApp`). |
+| **RF** | *Random Forest* | Per-year/per-scene classifier generating raw annual probability maps. |
 | **BiGRU** | *Bidirectional Gated Recurrent Unit* | Bidirectional recurrent neural network reading the entire multi-year trajectory forward and backward simultaneously. |
 | **CRF / MRF** | *Conditional / Markov Random Field* | Probabilistic graphical models stabilizing temporal trajectories by biome (CRF) and cleaning spatial speckle along true edges (MRF). |
 | **OA / UA / PA / F1** | Overall Accuracy, User's Accuracy (Precision), Producer's Accuracy (Recall), and F1-Score | Standard cartographic validation metrics; F1 is the harmonic mean of Precision and Recall. |
@@ -28,47 +28,47 @@
 The conventional spatio-temporal median filter (`3×3` pixels in space × `5` years in time) suffers from **four structural limitations** — especially acute on **Landsat 30 m** imagery:
 
 1. **Erases narrow streams, riparian APPs, and rural roads at 30 m:** within a `3×3` spatial window (`90 × 90 m`), a narrow stream with its riparian forest or a 30 m road occupies only 3 of 9 pixels — losing the `6 vs. 3` vote and being absorbed into pasture. *(At Sentinel-2 10 m, `3×3` covers only 30 m and preserves wider corridors better, yet narrow farm tracks and center-pivot rings still enter raw RF classifications.)*
-2. **Systematic 1-to-2-year lag on real land-cover changes:** requiring a 3-of-5 majority causes the median to miss the first 1–2 years of pasture expansion (`0→1`) or abandonment (`1→0`), capturing only `26.17%` of true entries (±1 yr).
+2. **Systematic 1-to-2-year lag on real land-cover changes:** requiring a 3-of-5 majority causes the median to miss the first 1–2 years of pasture expansion (`Non-Pasture → Pasture`) or abandonment (`Pasture → Non-Pasture`), capturing only `26.17%` of true entries (±1 yr).
 3. **Blind to cloud cover and biome ecology:** assigns identical weight to a cloud-obscured Amazon year and a clear Cerrado year while applying one fixed rule across all six Brazilian biomes.
-4. **Leaves thousands of spurious oscillations and orbital scene seams:** preserves `3,155` (`010`) and `2,758` (`101`) single-year flickering errors in the validation set and freezes abrupt steps along WRS-2 scene and IBGE 1:250k chart boundaries.
+4. **Leaves thousands of spurious oscillations and orbital scene seams:** preserves `3,155` isolated 1-year pulses (`Non-Pasture → Pasture → Non-Pasture`) and `2,758` 1-year dropouts (`Pasture → Non-Pasture → Pasture`) in the validation set and freezes abrupt steps along WRS-2 scene and IBGE 1:250k chart boundaries.
 
 ![Comparison between the 5x3x3 Median Filter and COHERA at Landsat 30 m](figures/nb_01_median_vs_tlmg_analogy.jpg)
 
-### National Scorecard — Landsat 30 m Brazil (`1985–2024`, 85,152 LAPIG Samples Weighted by `PESO_AMOS`)
+### National Scorecard — Landsat 30 m Brazil (`1985–2024`, 85,152 LAPIG Samples Weighted by Design Weights)
 
-| Indicator (Full Brazil, 42 yrs, Landsat 30 m) | Legacy `5×3×3` Median | **Final `COHERA-L30`** | Net Gain |
+| Indicator (Full Brazil, 42 yrs, Landsat 30 m) | Legacy `5×3×3` Median | **Final `COHERA-L30 v2`** | Net Gain |
 | :--- | :---: | :---: | :---: |
 | **Overall Accuracy (OA)** | `92.05%` | **`92.91%`** *(OOS spatial CV: `92.54%`)* | **+0.86 pp** *(wins all 6 biomes)* |
-| **Pasture F1-Score (F1)** | `80.54%` | **`82.88%`** *(OOS spatial CV: `81.75%`)* | **+2.34 pp** |
-| **User's Accuracy / Precision (UA)** | `88.14%` | **`89.24%`** | **+1.10 pp** *(fewer false positives)* |
-| **Producer's Accuracy / Recall (PA)** | `74.15%` | **`77.36%`** | **+3.21 pp** *(fewer omissions)* |
-| **New Pasture Detection (`0→1`, ±1 yr)** | `26.17%` | **`41.61%`** | **+15.44 pp (+59% relative)** |
-| **Pasture Exit Detection (`1→0`, ±1 yr)** | `20.43%` | **`25.43%`** | **+5.00 pp** |
-| **Spurious Oscillations (`010`, `101`, `11011`, `110011`, `1100011`)** | `3,155` / `2,758` / — | **`0` / `0` / `0` / `0` / `0`** | **−100% (exact elimination)** |
+| **Pasture F1-Score (F1)** | `80.54%` | **`82.86%`** *(OOS spatial CV: `81.75%`)* | **+2.32 pp** |
+| **User's Accuracy / Precision (UA)** | `88.14%` | **`89.26%`** | **+1.12 pp** *(fewer false positives)* |
+| **Producer's Accuracy / Recall (PA)** | `74.15%` | **`77.32%`** | **+3.17 pp** *(fewer omissions)* |
+| **New Pasture Detection (`Non-Pasture → Pasture`, ±1 yr)** | `26.17%` | **`41.84%`** | **+15.67 pp (+60% relative)** |
+| **Pasture Exit Detection (`Pasture → Non-Pasture`, ±1 yr)** | `20.43%` | **`25.67%`** | **+5.24 pp** |
+| **Spurious 1-, 2-, and 3-Year Oscillations** | `5,913+` | **`0`** | **−100% (exact elimination)** |
 | **Narrow streams, APPs & roads (30 m)** | Erased by `3×3` | **Preserved temporally from satellite signal** | **No retroactive bias** |
 | **WRS-2 scene seams (Northeast / Pantanal)** | Sharp artificial line | **Removed by `cohera.tps` (2-pass median log-odds)** | **Zero 30 m blurring** |
-| **42 annual binary GeoTIFFs (`gdaladdo 2 4 8`)** | `19.72 GB` *(no pyramids)* | **`16.41 GB`** *(with 2-4-8 pyramids)* | **Lighter & GIS-ready** |
+| **42 annual binary maps (with 2-4-8 overviews)** | `19.72 GB` *(no pyramids)* | **`16.42 GB`** *(with 2-4-8 pyramids)* | **Lighter & GIS-ready** |
 
-### Sentinel-2 10 m Scorecard — Cerrado & 176 IBGE Charts (`2020–2025`, Unbiased OOS-10m Audit)
+### Sentinel-2 10 m Scorecard — Cerrado & 176 IBGE Charts (`2020–2024`, Unbiased OOS-10m `85k` Validation)
 
-| Scope / Pipeline (`233,772 × 256,036`, 10 m) | `85k` OA | `85k` F1 | `85k` UA | `64k` F1 | `64k` T01 / T10 | `64k` Y2025 F1 | Oscillations |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **176 charts** — `tsmedian 5×3×3` | `90.56%` | `84.24%` | `91.23%` | `82.04%` | `10.02% / 18.46%` | `81.48%` | `137` |
-| **176 charts** — **`COHERA-S2 v2_noroads`** | **`91.26%`** | **`85.37%`** | **`92.40%`** | `81.72%` | **`14.35% / 17.49%`** | `80.69%` | **`0`** |
-| **Cerrado** — `tsmedian 5×3×3` | `92.86%` | `87.84%` | `94.40%` | `86.05%` | `14.02% / 24.97%` | `85.52%` | `67` |
-| **Cerrado** — **`COHERA-S2 v2_noroads`** | **`93.16%`** | **`88.41%`** | **`94.51%`** | **`86.07%`** | **`17.74% / 25.83%`** | **`85.76%`** | **`0`** |
+| Scope / Pipeline (`233,772 × 256,036`, 10 m) | OA (`85k`) | F1 (`85k`) | UA (`85k`) | PA (`85k`) | Entry (`0 → 1`) / Exit (`1 → 0`) | Oscillations |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **176 charts** — Legacy `5×3×3` Median | `90.56%` | `84.24%` | `91.23%` | `78.24%` | `29.34% / 25.99%` | `135` |
+| **176 charts** — **`COHERA-S2 v3`** | **`91.23%`** | **`85.30%`** | **`92.46%`** | **`79.17%`** | **`29.45% / 24.54%`** | **`0`** |
+| **Cerrado** — Legacy `5×3×3` Median | `92.86%` | `87.84%` | `94.40%` | `82.14%` | `38.12% / 31.68%` | `63` |
+| **Cerrado** — **`COHERA-S2 v3`** | **`93.14%`** | **`88.36%`** | **`94.54%`** | **`82.94%`** | **`37.93% / 32.53%`** | **`0`** |
 
 ---
 
 ## 2. How Each Solution Emerged from the Data
 
-| Input Dataset | Empirical Finding | COHERA Design Decision |
+| Input Source | Empirical Finding | COHERA Design Decision |
 | :--- | :--- | :--- |
-| **LAPIG Validation Samples (`85k`, 85,152 stratified random samples visually interpreted by 3 specialists on Landsat imagery and consolidated by a supervisor, 1985–2024)** | Transition dynamics vary sharply across biomes ($\chi^2 = 1,879, p \approx 0$) and decades (`3.27× → 0.65×`). Rare transitions in Pampa/Pantanal have &lt; 30 events; in Pampa, `FORMAÇÃO CAMPESTRE` represents the pastoral matrix (49,918 point-years). | **Biome-Conditioned Linear-Chain CRF** anchored via *Empirical Bayes* to `configs/expert_priors.yaml`, evaluated with IBGE-chart spatial blocking and formal `FORMAÇÃO CAMPESTRE` validation rules. |
-| **MapBiomas Training Set (`64k`, 64,718 points)** | Swapped `lat`/`lon` attribute columns detected (resolved using native geometry); upstream RF probabilities are in-sample optimistic (`0.728` vs. `0.644` OOS) — motivating **Out-of-Bag (OOB)** probability export in future collections. | Unified Pasture class (`Pasture` + `Natural pasture = 1`), 300 m exclusion buffer around `85k` points, and documented OOB export protocol. |
-| **Raw Probability Rasters (`1-RAW`, `465 GB`, `Int32`)** | Quantizing `Int32 (0..10000)` to `uint8 (0..100, NoData=255)` yields `0.24%` mean difference and zero F1 loss while cutting storage ~10×. | Lightweight `uint8` representation + sequential `256×256` block I/O. |
-| **24-Month Compositing (`gee_featurespace_toolkit`) + `LANDSAT_GRID_V3_PASTURE` (381 WRS-2 scenes)** | Counting observations without clipping to each scene's useful footprint (`TILE_G`) inflated counts by `1.326×` in sidelap zones; exact clipping exposed 9,288 zero-observation point-years (`14.33%` raw RF error). | National 42-year useful `n_obs` stack wired into the **Observation Reliability Gate** (`+6.96 pp` F1 in cloudy years). |
-| **Sentinel-2 10 m Cerrado (`mainApp`, 176 IBGE charts, 2020–2025)** | Value `0` inside the 176 charts is genuine `0%` probability (`0.000%` true pasture rate); upstream RF memorized exact 10 m sample pixels (`95.56%` at 0 m vs. `86.70%` at 10 m); subtle real chart seams (`6–14 pp`) and farm-track/pivot-ring filaments occur at 10 m. | Unbiased **OOS-10m shifted patch protocol**, `DualRing5x5` encoder, `cohera.tps` Same-Class Border Guard (`|p_A - p_B| < 45 pp`), and **Surgical Filament v2** (`559.96M` road/pivot pixels removed). |
+| **LAPIG Validation Samples (`85k`, 85,152 stratified random samples visually interpreted by 3 specialists on Landsat imagery and consolidated by a supervisor, 1985–2024)** | Transition dynamics vary sharply across biomes ($\chi^2 = 1,879, p \approx 0$) and decades (`3.27× → 0.65×`). Rare transitions in Pampa/Pantanal have &lt; 30 events; in Pampa, native grassland (*Formação Campestre*) represents the pastoral matrix (49,918 point-years). | **Biome-Conditioned Linear-Chain CRF** anchored via *Empirical Bayes* ecological priors, evaluated with IBGE-chart spatial blocking and formal native-grassland validation rules. |
+| **Training Samples (`64k`)** | Used strictly for classifier training (never for accuracy reporting). Upstream RF probabilities over training points are in-sample optimistic (`0.728` vs. `0.644` OOS), motivating **Out-of-Bag (OOB)** probability export in future collections. | Unified Pasture class (cultivated + natural pasture), reserved strictly for training; all accuracy benchmarks rely exclusively on the independent `85k` validation sample. |
+| **Raw Annual Probability Maps (30 m, 42 yrs)** | Quantizing `Int32 (0..10000)` to `uint8 (0..100)` yields `0.24%` mean difference and zero F1 loss while cutting storage ~10×. | Lightweight `uint8` probability representation + sequential block I/O. |
+| **24-Month Clear-Observation Composites (381 Landsat WRS-2 useful footprints)** | Counting observations without clipping to each scene's useful footprint inflated counts by `1.326×` in sidelap zones; exact clipping exposed 9,288 zero-observation point-years (`14.33%` raw RF error). | National 42-year useful clear-observation stack wired into the **Observation Reliability Gate** (`+6.96 pp` F1 in cloudy years). |
+| **Sentinel-2 10 m Cerrado Probability Maps (176 IBGE charts, 2020–2025)** | Value `0` inside the 176 charts is genuine `0%` probability (`0.000%` true pasture rate); upstream RF memorized exact 10 m sample pixels (`95.56%` at 0 m vs. `86.70%` at 10 m); subtle real chart seams (`6–14 pp`) and farm-track/pivot-ring filaments occur at 10 m. | Unbiased **OOS-10m shifted patch protocol**, `DualRing5x5` encoder, `cohera.tps` Same-Class Border Guard (`|p_A - p_B| < 45 pp`), and **Surgical Filament v2** (`559.96M` road/pivot pixels removed). |
 
 ---
 
@@ -78,20 +78,20 @@ The conventional spatio-temporal median filter (`3×3` pixels in space × `5` ye
 
 ### Stage 1 — `cohera.tlmg`: Biome-Conditioned Temporal Memory
 - Reads the entire multi-year trajectory (`42` years at 30 m; `6` years at 10 m) using a **2-layer BiGRU + Multi-Head Self-Attention + Biome Linear-Chain CRF**.
-- Uses explicit center-contrast spatial encoders (`Contrast3x3` at 30 m; `DualRing5x5` at 10 m) without raw `(lon, lat)` inputs, plus the `n_obs` Observation Reliability Gate on Landsat 30 m.
+- Uses explicit center-contrast spatial encoders (`Contrast3x3` at 30 m; `DualRing5x5` at 10 m) without raw `(lon, lat)` inputs, plus the clear-observation Reliability Gate on Landsat 30 m.
 
-### Stage 2 — `cohera.guards`: Spatial & Morphological Guards
-- **Bilateral Potts-MRF (GPU):** cleans isolated speckle inside homogeneous pastures while stopping immediately at sharp edges in the temporal guide (`raw_tmed5` / `raw_tmed3`).
+### Stage 2 — `cohera.guards`: Spatial, Morphological & Temporal Guards
+- **Bilateral Potts-MRF (GPU):** cleans isolated speckle inside homogeneous pastures while stopping immediately at sharp edges in the temporal probability guide.
 - **Temporal Linear Valley Guard (*Frangi Vesselness Filter* + *Black Top-Hat*):** detects narrow dark linear valleys (1–3 pixels) directly from the satellite probability series with multi-year persistence (3 yrs at 30 m; 2 yrs at 10 m), preserving streams, APPs, and highways without relying on external static vector datasets such as OpenStreetMap (avoiding retroactive temporal bias in historical series).
 - **Guarded 8-Connected Sieve & Surgical Filament v2 (10 m):** enforces minimum transition area (`6 px ≈ 0.54 ha` at 30 m; `50/20 px` at 10 m) without filling vetoed pixels, and at 10 m strips long (`≥ 120 m`), skinny (`≤ 34 m`), elongated (`iso ≥ 5.5`) road/carreador/pivot-ring filaments using exact-disk OpenCV morphology (21× faster, bit-for-bit identical).
+- **Symmetric Zero-Oscillation Rules & `60% / 40%` Boundary-Year Guards:** eliminates 1-year spikes (`Non-Pasture → Pasture → Non-Pasture`, `208.6×` noise/signal), 1-year dropouts (`Pasture → Non-Pasture → Pasture`, `167.4×`), 2-year dropouts (`Pasture × 2 → Non-Pasture × 2 → Pasture × 2`, `43.8×`), symmetric 2-year false pulses (`Non-Pasture × 2 → Pasture × 2 → Non-Pasture × 2`, `44.3×`), and 3-year gaps inside consolidated pasture (`Pasture × 2 → Non-Pasture × 3 → Pasture × 2`, kept as consolidated Pasture), while applying `≥ 60% / ≤ 40%` raw-probability confirmation at the first and last years of the series.
 
 ![Frangi Vesselness Filter analogy from medical angiography to satellite imagery](figures/nb_04_frangi_medicina_para_satelite.jpg)
 
 ![30 m visual validation across four critical Brazilian pilot sites](figures/fig_l30_pilots.jpg)
 
-### Stage 3 (Optional / Standalone) — `cohera.tps` + Strict Zero Oscillations
+### Stage 3 (Optional / Standalone) — `cohera.tps`: Tile Probability Seam
 - **Screened Poisson `2×` in Pixelwise Median Log-Odds:** measures artificial border jumps across orbital scenes/charts (avoiding Jensen's inequality flattening from spatial probability averaging), filters natural ecotones via the *Step-vs-Slope* guard (and Same-Class Border Guard at 10 m), and solves a sparse Screened Poisson PDE ($L \approx 20\text{–}22\text{ km}$) that blends away border steps with **zero high-resolution blurring**.
-- **Strict Zero Temporal Oscillations:** deterministic final pass guarantees exact zero occurrences of `010`, `101`, `11011`, `110011`, and `1100011` while keeping persistent rivers, APPs, and roads untouched.
 
 ![3-step intuitive diagram of TPS Screened Poisson seam harmonization](figures/nb_03_tps_seam_poisson_concept.jpg)
 

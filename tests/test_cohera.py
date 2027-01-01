@@ -53,7 +53,8 @@ def test_zero_oscillations():
         [1, 0, 1, 1, 1, 1, 1],  # 101 -> 111
         [1, 1, 0, 1, 1, 0, 0],  # 11011 -> 11111
         [1, 1, 0, 0, 1, 1, 0],  # 110011 -> 111111
-        [1, 1, 0, 0, 0, 1, 1],  # 1100011 -> 1111111
+        [1, 1, 0, 0, 0, 1, 1],  # 1100011 -> 1111111 (when raw_prob is None or gap >= 0.15)
+        [0, 0, 1, 1, 0, 0, 0],  # 001100 -> 0000000 (symmetric 2-yr false pulse!)
         [0, 0, 0, 1, 1, 1, 1],  # real 0->1 transition (must stay untouched!)
     ], dtype=np.uint8)
     fixed = enforce_zero_oscillations(seqs, axis=-1)
@@ -62,7 +63,36 @@ def test_zero_oscillations():
     assert (fixed[2, :5] == 1).all()
     assert (fixed[3, :6] == 1).all()
     assert (fixed[4] == 1).all()
-    assert np.array_equal(fixed[5], seqs[5])
+    assert fixed[5].sum() == 0
+    assert np.array_equal(fixed[6], seqs[6])
+
+    # Test probability-gated 1100011 (real ILP < 0.15 preserved) and 60/40 boundary guards!
+    seqs_b = np.array([
+        [1, 1, 0, 0, 0, 1, 1],  # real 3-yr ILP gap (raw=0.05 < 0.15 -> preserved!)
+        [1, 0, 0, 0, 0, 0, 0],  # ^100 uncertain (raw[0]=0.52 < 0.60 -> 0)
+        [1, 0, 0, 0, 0, 0, 0],  # ^100 confident (raw[0]=0.82 >= 0.60 -> kept!)
+        [0, 0, 0, 0, 0, 0, 1],  # 001$ uncertain (raw[-1]=0.55 < 0.60 -> 0)
+        [0, 0, 0, 0, 0, 0, 1],  # 001$ confident (raw[-1]=0.78 >= 0.60 -> kept!)
+        [1, 1, 1, 1, 1, 1, 0],  # 110$ uncertain (raw[-1]=0.48 > 0.40 -> 1)
+        [1, 1, 1, 1, 1, 1, 0],  # 110$ confident (raw[-1]=0.22 <= 0.40 -> kept!)
+    ], dtype=np.uint8)
+    raw_b = np.array([
+        [0.90, 0.90, 0.05, 0.05, 0.05, 0.90, 0.90],
+        [0.52, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10],
+        [0.82, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10],
+        [0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.55],
+        [0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.78],
+        [0.90, 0.90, 0.90, 0.90, 0.90, 0.90, 0.48],
+        [0.90, 0.90, 0.90, 0.90, 0.90, 0.90, 0.22],
+    ], dtype=np.float32)
+    fb = enforce_zero_oscillations(seqs_b, axis=-1, raw_prob=raw_b, gap3_min_raw_prob=0.15, boundary_hi=0.60, boundary_lo=0.40)
+    assert np.array_equal(fb[0], seqs_b[0])   # real ILP preserved!
+    assert fb[1, 0] == 0                      # uncertain ^100 removed
+    assert fb[2, 0] == 1                      # confident ^100 kept
+    assert fb[3, -1] == 0                     # uncertain 001$ removed
+    assert fb[4, -1] == 1                     # confident 001$ kept
+    assert fb[5, -1] == 1                     # uncertain 110$ restored
+    assert fb[6, -1] == 0                     # confident 110$ kept
 
 
 def test_surgical_filament_v2():

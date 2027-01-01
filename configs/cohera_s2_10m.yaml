@@ -56,7 +56,12 @@ postproc:
     min_isoperimetric: 5.5       # P^2 / (4*pi*A) elongation guard
     max_raw_median_prob: 0.80    # Never removes rock-solid >=80% raw pasture
   zero_oscillations:
-    enforce_patterns: ["010", "101", "11011", "110011"]
+    enforce_patterns: ["010", "101", "11011", "110011", "001100"]
+    remove_001100: true
+    boundary_guards:
+      enabled: true
+      raw_hi_threshold: 0.60     # ^100 and 001$ require raw_prob >= 0.60 (50% + 10 pp)
+      raw_lo_threshold: 0.40     # 110$ requires raw_prob <= 0.40 (50% - 10 pp)
 
 # --- Stage 3: TPS-S2 (Tile Probability Seam on IBGE 1:250k Charts) ---
 tps:

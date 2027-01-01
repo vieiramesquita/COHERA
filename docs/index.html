@@ -268,6 +268,17 @@
       margin-bottom: 4px;
     }
 
+    /* Trajectory pills for intuitive temporal rule visualization */
+    .traj { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; vertical-align: middle; }
+    .pill {
+      display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      font-family: 'JetBrains Mono', monospace; line-height: 1.45;
+    }
+    .p0 { background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+    .p1 { background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(15, 118, 110, 0.35); }
+    .arr { color: var(--text-muted); font-weight: 700; font-size: 0.78rem; }
+    .conv { color: var(--accent); font-weight: 800; margin: 0 6px; }
+
     /* Lightbox */
     .lightbox {
       display: none; position: fixed; inset: 0; z-index: 100;
@@ -299,7 +310,7 @@
   <header class="topbar">
     <a class="brand" href="#top">
       <span>🛰️ COHERA</span>
-      <span class="brand-badge">v1.1.0</span>
+      <span class="brand-badge">v1.2.0</span>
     </a>
     <div class="topbar-actions">
       <button class="btn menu-toggle" id="menuBtn" aria-label="Open navigation">☰ Contents</button>
@@ -352,20 +363,20 @@
         </p>
         <div class="kpi-grid">
           <div class="kpi">
-            <div class="kpi-val">82.88% <small style="font-size:.65em">(+2.34 pp)</small></div>
+            <div class="kpi-val">82.86% <small style="font-size:.65em">(+2.32 pp)</small></div>
             <div class="kpi-lbl">Brazil 30 m Pasture F1 (42 yrs, 85k)</div>
           </div>
           <div class="kpi">
-            <div class="kpi-val">+59% <small style="font-size:.65em">relative</small></div>
-            <div class="kpi-lbl">New Pasture Detection 0→1 (41.61% vs 26.17%)</div>
+            <div class="kpi-val">+60% <small style="font-size:.65em">relative</small></div>
+            <div class="kpi-lbl">New Pasture Detection 0 → 1 (41.84% vs 26.17%)</div>
           </div>
           <div class="kpi">
-            <div class="kpi-val">93.16% OA · 94.51% UA</div>
-            <div class="kpi-lbl">Sentinel-2 10 m Cerrado v2_noroads (OOS-10m)</div>
+            <div class="kpi-val">93.14% OA · 94.54% UA</div>
+            <div class="kpi-lbl">Sentinel-2 10 m Cerrado v3 (OOS-10m)</div>
           </div>
           <div class="kpi">
-            <div class="kpi-val">0 / 0 / 0 / 0</div>
-            <div class="kpi-lbl">Oscillations 010, 101, 11011, 110011, 1100011</div>
+            <div class="kpi-val">0 Spurious Flickers</div>
+            <div class="kpi-lbl">Symmetric 1–2 yr rules + 60/40 edge guards</div>
           </div>
         </div>
       </div>
@@ -374,7 +385,7 @@
       <section id="motivation">
         <h2>1. Motivation &amp; Diagnostics of the Multidimensional Median Filter (<code>5×3×3</code>)</h2>
         <p>
-          In large-scale cloud-based annual land-cover mapping (such as MapBiomas Brazil), raw per-year Random Forest (RF) probability maps (<code>1-RAW</code>) suffer from salt-and-pepper noise, cloud-induced data gaps, physically impossible interannual flickering, and artificial discontinuities along orbital scene or chart boundaries classified independently.
+          In large-scale cloud-based annual land-cover mapping (such as MapBiomas Brazil), raw per-year Random Forest (RF) probability maps suffer from salt-and-pepper noise, cloud-induced data gaps, physically impossible interannual flickering, and artificial discontinuities along orbital scene or chart boundaries classified independently.
         </p>
         <p>
           The conventional <strong>spatio-temporal median filter</strong> (a fixed <code>3×3</code> spatial by <code>5</code>-year temporal window) exhibits four structural failure modes quantified across Brazil's 42-year archive:
@@ -386,7 +397,7 @@
           </div>
           <div class="card">
             <h4>2. Systematic Lag in Real Land-Cover Changes</h4>
-            <p>Because it requires a 3-of-5-year unweighted majority, the median delays the onset of newly converted pastures (<code>0→1</code>) and pasture abandonment/cropland shifts (<code>1→0</code>) by 1–2 years, capturing only <code>26.17%</code> of true pasture entries (±1 yr) nationally.</p>
+            <p>Because it requires a 3-of-5-year unweighted majority, the median delays the onset of newly converted pastures (<em>Non-Pasture → Pasture</em>) and pasture abandonment or cropland shifts (<em>Pasture → Non-Pasture</em>) by 1–2 years, capturing only <code>26.17%</code> of true pasture entries (±1 yr) nationally.</p>
           </div>
           <div class="card">
             <h4>3. Blindness to Cloud Cover &amp; Biome Dynamics</h4>
@@ -394,7 +405,7 @@
           </div>
           <div class="card">
             <h4>4. Spurious Oscillations &amp; Orbital Tile Seams</h4>
-            <p>The median still leaves thousands of 1-year flickering artifacts (<code>3,155</code> <code>010</code> pulses and <code>2,758</code> <code>101</code> gaps in the validation set) and freezes abrupt straight-line steps across Landsat WRS-2 scene borders and IBGE 1:250k charts.</p>
+            <p>The median still leaves thousands of 1-year flickering artifacts (<code>3,155</code> isolated pulses <em>Non-Pasture → Pasture → Non-Pasture</em> and <code>2,758</code> 1-year dropouts <em>Pasture → Non-Pasture → Pasture</em> in the validation set) and freezes abrupt straight-line steps across Landsat WRS-2 scene borders and IBGE 1:250k charts.</p>
           </div>
         </div>
 
@@ -411,12 +422,12 @@
           Every architectural choice in COHERA derives directly from empirical diagnostics conducted on the official LAPIG / MapBiomas reference datasets:
         </p>
         <ul>
-          <li><strong>Reference Validation Dataset (<code>85k</code> — <code>pontos_85k_original.gpkg</code>):</strong> 85,152 <em>stratified random samples visually interpreted by 3 specialists on Landsat imagery and consolidated by a supervisor</em> (1985–2024), evaluated using official design weights (<code>PESO_AMOS</code>) following Olofsson et al. (2014).</li>
-          <li><strong>Biome-Time Heterogeneity &amp; Sample Sufficiency:</strong> Chi-square testing confirmed strong spatial variation in transition rates across biomes ($\chi^2 = 1,879, p \approx 0$) and across decades (entry-to-exit ratio shifted from <code>3.27×</code> in 1985–95 to <code>0.65×</code> in 2005–15). Under Thompson's (1987) multinomial criterion ($N_{\text{eff}} \ge 510$ per stratum; $\ge 25\text{–}30$ events for rare transitions), sparse strata such as Pampa and Pantanal require <em>Empirical Bayes</em> shrinkage toward ecological priors (<code>configs/expert_priors.yaml</code>).</li>
-          <li><strong>Unified Pasture Class &amp; Native Grassland (<code>FORMAÇÃO CAMPESTRE</code>) Rule:</strong> Cultivated and natural pastures are unified into a single target class (<code>1</code>). In the <strong>Pampa</strong> biome, <code>FORMAÇÃO CAMPESTRE</code> constitutes the pastoral matrix (49,918 point-years) and is treated directly as <code>y = 1</code>; across the other five biomes, pixels predicted as Pasture (<code>pred = 1</code>) over <code>FORMAÇÃO CAMPESTRE</code> reference points are credited as true positives (<code>TP</code>), while <code>pred = 0</code> remains <code>TN</code>.</li>
-          <li><strong>Validated <code>uint8</code> Quantization:</strong> Compressing raw probability rasters from <code>Int32 (0..10000)</code> to <code>uint8 (0..100, NoData=255)</code> achieves a ~10× storage reduction with only <code>0.24%</code> mean deviation and zero F1 loss.</li>
-          <li><strong>Useful-Scene Clear-Observation Counting (24-Month <code>n_obs</code>):</strong> Mirroring the 24-month compositing workflow (<code>gee_featurespace_toolkit</code>) clipped strictly to each scene's useful boundary (<code>LANDSAT_GRID_V3_PASTURE</code>, 381 WRS-2 scenes) eliminated a <code>1.326×</code> sidelap inflation bias and revealed 9,288 point-years with zero useful clear observations.</li>
-          <li><strong>Unbiased OOS-10m Protocol for Sentinel-2 (Eliminating RF Pixel Leakage):</strong> Auditing the Sentinel-2 10 m product (176 IBGE 1:250k charts, 2020–2025) uncovered two critical properties: (1) inside the 176 charts, value <code>0</code> denotes genuine <strong>0% probability</strong> (<code>0.000%</code> true pasture rate across 9,926 point-years), not <code>NoData</code>; (2) the upstream RF (configured with <code>minLeafPopulation=1</code> and raw <code>getLatLong</code>) memorized the exact single 10 m center pixel <code>(row, col)</code> of both <code>85k</code> (<code>F1 = 95.56%</code> at 0 m vs. <code>86.70%</code> at 10 m) and <code>64k</code> (<code>95.17%</code> vs. <code>85.09%</code>). Accordingly, all Sentinel-2 training and evaluation use <strong>100% out-of-sample 10 m shifted patches <code>(row, col+1)</code> with the memorized neighbor pixel inpainted</strong>, spatially blocked by IBGE 1:250k chart.</li>
+          <li><strong>Reference Validation Dataset (85k LAPIG Samples):</strong> 85,152 <em>stratified random samples visually interpreted by 3 specialists on Landsat imagery and consolidated by a supervisor</em> (1985–2024), evaluated using official design weights following Olofsson et al. (2014).</li>
+          <li><strong>Biome-Time Heterogeneity &amp; Sample Sufficiency:</strong> Chi-square testing confirmed strong spatial variation in transition rates across biomes ($\chi^2 = 1,879, p \approx 0$) and across decades (entry-to-exit ratio shifted from <code>3.27×</code> in 1985–95 to <code>0.65×</code> in 2005–15). Under Thompson's (1987) multinomial criterion ($N_{\text{eff}} \ge 510$ per stratum; $\ge 25\text{–}30$ events for rare transitions), sparse strata such as Pampa and Pantanal require <em>Empirical Bayes</em> shrinkage toward ecological priors.</li>
+          <li><strong>Unified Pasture Class &amp; Native Grassland (<em>Formação Campestre</em>) Rule:</strong> Cultivated and natural pastures are unified into a single target class. In the <strong>Pampa</strong> biome, native grassland constitutes the pastoral matrix (49,918 point-years) and is treated directly as Pasture; across the other five biomes, pixels predicted as Pasture over native grassland reference points are credited as true positives, while Non-Pasture predictions remain true negatives.</li>
+          <li><strong>Validated 8-Bit Quantization:</strong> Compressing raw probability rasters from <code>Int32 (0–10,000)</code> to <code>uint8 (0–100)</code> achieves a ~10× storage reduction with only <code>0.24%</code> mean deviation and zero F1 loss.</li>
+          <li><strong>Useful-Scene Clear-Observation Counting (24-Month Window):</strong> Clipping 24-month Landsat compositing counts strictly to each scene's useful orbital footprint (381 WRS-2 scenes) eliminated a <code>1.326×</code> sidelap inflation bias and revealed 9,288 point-years with zero useful clear observations.</li>
+          <li><strong>Unbiased OOS-10m Protocol for Sentinel-2 (Eliminating RF Pixel Leakage):</strong> Auditing the Sentinel-2 10 m product (176 IBGE 1:250k charts, 2020–2025) uncovered two critical properties: (1) inside the 176 charts, value <code>0</code> denotes genuine <strong>0% probability</strong> (<code>0.000%</code> true pasture rate across 9,926 point-years), not missing data; (2) the upstream RF memorized the exact single 10 m center pixel of validation samples (<code>F1 = 95.56%</code> at 0 m vs. <code>86.70%</code> at 10 m). Accordingly, all Sentinel-2 training and evaluation use <strong>100% out-of-sample 10 m shifted patches with the memorized neighbor pixel inpainted</strong>, spatially blocked by IBGE 1:250k chart.</li>
         </ul>
       </section>
 
@@ -435,30 +446,30 @@
         <div class="mermaid-box">
           <div class="mermaid">
 flowchart TD
-    subgraph IN["Annual Inputs (uint8 0–100)"]
+    subgraph IN["Annual Inputs (0–100 Probability Scale)"]
         direction LR
-        A["Raw RF Probabilities\n(1-RAW / mainApp)"]
-        B["Clear-Sky Observation Count\n(24-mo useful n_obs · Landsat)"]
-        C["IBGE Biome + Regional Threshold\n(class_adjustment)"]
-        D["85k Validation Samples + Priors\n(expert_priors.yaml)"]
+        A["Raw Random Forest\nAnnual Probabilities"]
+        B["Clear-Sky Observation Count\n(24-mo useful footprint · Landsat)"]
+        C["IBGE Biome &amp;\nRegional Threshold"]
+        D["85k Validation Samples\n&amp; Ecological Priors"]
     end
 
     subgraph E1["Stage 1 — cohera.tlmg: Biome-Conditioned Temporal Memory"]
         direction LR
-        E1a["Center-Contrast Encoder\nContrast3x3 (30m) or DualRing5x5 (10m)"] --> E1b["Observation Reliability Gate\n(n_obs + sensor regime)"] --> E1c["2-Layer BiGRU\n+ Multi-Head Self-Attention"] --> E1d["Biome Linear-Chain CRF\n(Marginal Posterior 0–100)"]
+        E1a["Center-Contrast Encoder\nContrast3x3 (30m) or DualRing5x5 (10m)"] --> E1b["Observation Reliability Gate\n(clear obs + sensor regime)"] --> E1c["2-Layer BiGRU\n+ Multi-Head Self-Attention"] --> E1d["Biome Linear-Chain CRF\n(Marginal Posterior 0–100)"]
     end
 
-    subgraph E2["Stage 2 — cohera.guards: Spatio-Temporal &amp; Morphological Guards"]
+    subgraph E2["Stage 2 — cohera.guards: Spatial, Morphological &amp; Temporal Guards"]
         direction LR
-        E2a["Bilateral Potts-MRF\n(guided by raw_tmed)"] --> E2b["Center Veto (<0.35)\n+ Frangi Vesselness + Top-Hat"] --> E2c["Guarded Sieve\n+ Surgical Filament v2 (10m)"]
+        E2a["Bilateral Potts-MRF\n(edge-guided)"] --> E2b["Center Veto (<0.35)\n+ Frangi Vesselness + Top-Hat"] --> E2c["Guarded Sieve + Filament v2 (10m)\n+ Symmetric Zero-Osc &amp; 60/40 Edges"]
     end
 
-    subgraph E3["Stage 3 (Optional / Standalone) — cohera.tps + Zero Oscillations"]
+    subgraph E3["Stage 3 (Optional / Standalone) — cohera.tps: Tile Probability Seam"]
         direction LR
-        E3a["Median Log-Odds at Tile Borders\n+ Step-vs-Slope + Same-Class Guard"] --> E3b["2-Pass Screened Poisson PDE\n(L ≈ 20–22 km · Zero Blurring)"] --> E3c["Strict Zero Oscillations\n(010, 101, 11011, 110011, 1100011 = 0)"]
+        E3a["Median Log-Odds at Tile Borders\n+ Step-vs-Slope + Same-Class Guard"] --> E3b["2-Pass Screened Poisson PDE\n(L ≈ 20–22 km · Zero Blurring)"] --> E3c["Monotonic MRF-Safe\nHigh-Res Projection"]
     end
 
-    OUT["Versioned Production Outputs\nBinary GeoTIFFs (gdaladdo 2 4 8) + Calibrated Probabilities (0–100)"]
+    OUT["Versioned Annual Land-Cover Products\nBinary Maps (2-4-8 Pyramids) + Calibrated Probabilities (0–100)"]
 
     IN --> E1 --> E2 --> E3 --> OUT
           </div>
@@ -469,7 +480,7 @@ flowchart TD
       <section id="stage1">
         <h2>4. Stage 1 — <code>cohera.tlmg</code>: Deep Sequence Learning + Biome Linear-Chain CRF</h2>
         <p>
-          Stage 1 (implemented in <code>cohera/tlmg.py</code> via <code>TLMG_L30_BiGRU_CRF</code> and <code>TLMG_S2_BiGRU_CRF</code>) models each pixel's full multi-year trajectory as a residual refinement over raw Random Forest log-odds. Raw geographic coordinates <code>(lon, lat)</code> are deliberately excluded to prevent geographic sample-density memorization.
+          Stage 1 (<code>cohera.tlmg</code>: <code>TLMG_L30_BiGRU_CRF</code> and <code>TLMG_S2_BiGRU_CRF</code>) models each pixel's full multi-year trajectory as a residual refinement over raw Random Forest log-odds. Raw geographic coordinates <code>(lon, lat)</code> are deliberately excluded to prevent geographic sample-density memorization.
         </p>
 
         <h3 id="encoder">4.1. Explicit Center-Contrast Spatial Encoder</h3>
@@ -490,7 +501,7 @@ flowchart TD
 
         <h3 id="cloud-gate">4.2. Observation Reliability Gate (<code>ObservationReliabilityGate</code>)</h3>
         <p>
-          For the 42-year Landsat 30 m series, each year $t$ supplies the 24-month useful-scene clear-pixel count ($n_{\text{obs},t}$, clipped by <code>TILE_G</code>) and sensor regime (Landsat 5, 7, 8/9). A learned sigmoid gate dynamically scales raw-probability trust:
+          For the 42-year Landsat 30 m series, each year $t$ supplies the 24-month useful-scene clear-pixel count ($n_{\text{obs},t}$) and sensor regime (Landsat 5, 7, 8/9). A learned sigmoid gate dynamically scales raw-probability trust:
         </p>
         <div class="math-box">
           <div class="eq-label">Cloud-Aware Emission Scaling</div>
@@ -514,7 +525,7 @@ flowchart TD
           $$A_b = A^{\text{prior}}_b + \Delta A_b,\qquad \hat{p}^{\text{TLMG}}_t = P(y_t = 1 \mid \mathbf{x}, b) = \frac{\alpha_t(1)\,\beta_t(1)}{Z(\mathbf{x}, b)}$$
         </div>
         <p>
-          Each biome transition matrix $A_b \in \mathbb{R}^{2\times 2}$ is anchored to ecological priors (<em>Empirical Bayes</em> in <code>configs/expert_priors.yaml</code>) with $L_2$ regularization against overfitting sparse biomes. Inference uses exact <strong>marginal posterior decoding</strong> (log-space Forward-Backward), exported as calibrated <code>uint8 (0–100)</code> probabilities ready for integration with deforestation alerts (MapBiomas Alerta) and Stage 3 (<code>cohera.tps</code>).
+          Each biome transition matrix $A_b \in \mathbb{R}^{2\times 2}$ is anchored to ecological priors (<em>Empirical Bayes</em>) with $L_2$ regularization against overfitting sparse biomes. Inference uses exact <strong>marginal posterior decoding</strong> (log-space Forward-Backward), exported as calibrated probabilities (0–100) ready for integration with deforestation alerts (MapBiomas Alerta) and Stage 3 (<code>cohera.tps</code>).
         </p>
       </section>
 
@@ -522,7 +533,7 @@ flowchart TD
       <section id="stage2">
         <h2>5. Stage 2 — <code>cohera.guards</code>: Spatial &amp; Morphological Integrity Guards</h2>
         <p>
-          To suppress residual spatial speckle without eroding cropland borders, riparian buffers, or road networks, Stage 2 combines four guards computed exclusively from the satellite probability time series itself (<code>cohera/guards.py</code>). External static vector datasets without temporal provenance (such as <em>OpenStreetMap</em> — OSM) were <strong>not used</strong> in production to prevent retroactive temporal bias across agricultural frontiers and unconsolidated areas.
+          To suppress residual spatial speckle without eroding cropland borders, riparian buffers, or road networks, Stage 2 (<code>cohera.guards</code>) combines four guards computed exclusively from the satellite probability time series itself. External static vector datasets without temporal provenance (such as <em>OpenStreetMap</em> — OSM) were <strong>not used</strong> in production to prevent retroactive temporal bias across agricultural frontiers and unconsolidated areas.
         </p>
 
         <h3 id="mrf">5.1. Edge-Aware Bilateral Potts-MRF (GPU)</h3>
@@ -583,7 +594,7 @@ flowchart TD
           \end{cases}$$
         </div>
         <p>
-          <strong>21× Exact-Disk Production Optimization:</strong> replacing dual SciPy Euclidean distance transforms with the exact discrete disk identity in OpenCV ($dx^2+dy^2 < 6.25$ for `5×5` erosion; $dx^2+dy^2 \le 9.0$ for `7×7` dilation) plus vectorized <code>connectedComponentsWithStats</code> delivers <strong>21.6× CPU speedup</strong> with <strong><code>0</code> pixel discrepancy across 17.3M pixels</strong> (bit-for-bit identical, with automatic SciPy fallback). Across all 6 Sentinel-2 Cerrado years (2020–2025, 176 charts), Filament v2 stripped <strong><code>559.96M</code> road/pivot-ring pixels</strong> with only <code>0.04%</code> touch in dense cattle regions while lifting both <code>85k</code> User's Accuracy (<code>+0.42 pp</code>) and independent <code>64k</code> F1.
+          <strong>21× Exact-Disk Production Optimization:</strong> replacing dual SciPy Euclidean distance transforms with the exact discrete disk identity in OpenCV ($dx^2+dy^2 < 6.25$ for `5×5` erosion; $dx^2+dy^2 \le 9.0$ for `7×7` dilation) plus vectorized connected-component statistics delivers <strong>21.6× CPU speedup</strong> with <strong><code>0</code> pixel discrepancy across 17.3M pixels</strong> (bit-for-bit identical, with automatic SciPy fallback). Across all 6 Sentinel-2 Cerrado years (2020–2025, 176 charts), Filament v2 stripped <strong><code>559.96M</code> road/pivot-ring pixels</strong> with only <code>0.04%</code> touch in dense cattle regions while lifting <code>85k</code> User's Accuracy (<code>+0.42 pp</code>).
         </p>
 
         <figure>
@@ -591,17 +602,100 @@ flowchart TD
           <figcaption><strong>Figure 5.</strong> 6-landscape Cerrado stress test (Sentinel-2 10 m): surgical removal of highways, farm tracks, and center-pivot rings (highlighted in red) while fully preserving hillside pastures, corners, and narrow valid paddocks.</figcaption>
         </figure>
 
-        <h3 id="zero-osc">5.4. Strict Zero Temporal Oscillations</h3>
+        <h3 id="zero-osc">5.4. Symmetric Temporal Oscillation Suppression &amp; <code>60% / 40%</code> Boundary Guards</h3>
         <p>
-          A final deterministic temporal pass (<code>enforce_zero_oscillations</code>, converging in ≤ 4 vectorized iterations) guarantees <strong>exact zero occurrences</strong> of physically spurious temporal patterns:
+          Backed by an empirical noise-to-signal audit across all <strong>3.40 million observed point-years</strong> of the 85k LAPIG reference dataset (1985–2024), COHERA applies symmetric directional trajectory rules plus raw-probability boundary guards (<code>enforce_zero_oscillations</code>), converging iteratively to exact zero spurious flickers while preserving persistent rivers, APPs, and roads:
         </p>
-        <ul>
-          <li>Isolated 1-year spikes: <code>010 → 000</code>.</li>
-          <li>Temporary 1-to-3-year dropouts inside consolidated pasture: <code>101 → 111</code>, <code>11011 → 11111</code>, <code>110011 → 111111</code>, and <code>1100011 → 1111111</code> (for series with $T \ge 7$).</li>
-        </ul>
-        <p>
-          Persistent non-pasture features (rivers, APPs, permanent roads remaining <code>0</code> for long spans) never trigger these patterns and remain completely preserved.
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Trajectory Pattern (Before &amp; After Correction)</th>
+                <th>Ecological Meaning</th>
+                <th class="num">Noise / Signal (85k)</th>
+                <th>Rule Applied</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span class="traj"><span class="pill p0">0</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p0">0</span></span>
+                  <span class="conv">⇒</span>
+                  <span class="traj"><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span></span>
+                </td>
+                <td>Isolated 1-year pasture pulse</td>
+                <td class="num"><strong>208.6×</strong></td>
+                <td>Always removed (also eliminates alternating bounces)</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="traj"><span class="pill p1">1</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p1">1</span></span>
+                  <span class="conv">⇒</span>
+                  <span class="traj"><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span></span>
+                </td>
+                <td>Single 1-year dropout inside pasture</td>
+                <td class="num"><strong>167.4×</strong></td>
+                <td>Always filled</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="traj"><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span></span>
+                  <span class="conv">⇒</span>
+                  <span class="traj"><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span></span>
+                </td>
+                <td>2-year dropout in consolidated pasture</td>
+                <td class="num"><strong>43.8×</strong></td>
+                <td>Always filled (drought, fire scar, or pasture renovation)</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="traj"><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span></span>
+                  <span class="conv">⇒</span>
+                  <span class="traj"><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span></span>
+                </td>
+                <td>Symmetric 2-year false pasture pulse</td>
+                <td class="num"><strong>44.3×</strong></td>
+                <td>Always removed (prevents positive area bias)</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="traj"><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span></span>
+                  <span class="conv">⇒</span>
+                  <span class="traj"><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span></span>
+                </td>
+                <td>3-year gap in consolidated pasture ($T \ge 7$)</td>
+                <td class="num"><strong>20.1×</strong></td>
+                <td>Always filled as consolidated Pasture (including short ILP cycles; optional probability gate available)</td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Start:</strong> <span class="traj"><span class="pill p1">1</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span></span>
+                  &nbsp;|&nbsp;
+                  <strong>End:</strong> <span class="traj"><span class="pill p0">0</span><span class="arr">→</span><span class="pill p0">0</span><span class="arr">→</span><span class="pill p1">1</span></span>
+                </td>
+                <td>First-year spike or final-year new pasture</td>
+                <td class="num"><strong>18.7× / 8.3×</strong></td>
+                <td><strong>Edge guard (`50% + 10 pp`):</strong> kept only if raw single-year prob $\ge 60\%$</td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>End:</strong> <span class="traj"><span class="pill p1">1</span><span class="arr">→</span><span class="pill p1">1</span><span class="arr">→</span><span class="pill p0">0</span></span>
+                </td>
+                <td>Final-year pasture exit / conversion</td>
+                <td class="num"><strong>10.5×</strong></td>
+                <td><strong>Edge guard (`50% − 10 pp`):</strong> kept only if raw single-year prob $\le 40\%$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.88rem;color:var(--text-muted);">
+          Legend: <span class="pill p0">0</span> = Non-Pasture, <span class="pill p1">1</span> = Pasture, <span class="arr">→</span> = annual step ($t \to t+1$). Start-year expansion (<strong>Start:</strong> <span class="pill p0">0</span> → <span class="pill p1">1</span> → <span class="pill p1">1</span>, only <code>3.2×</code>) and 4-year cycles (<code>12.3×</code>) are intentionally left untouched.
         </p>
+
+        <div class="callout">
+          <strong class="title">⚠️ Boundary-Year Uncertainty Advisory (First &amp; Last 1–2 Years)</strong>
+          Every temporal filter loses half of its temporal support at the start ($t = 0$) and end ($t = T - 1$) of a time series, because no preceding or subsequent year exists to confirm whether a change is persistent or transient noise. On the weighted 85k validation set, the legacy <code>5×3×3</code> median suffers a <strong><code>+0.36 to +1.01 pp</code> increase in error rate</strong> (<strong><code>+5% to +13%</code> relative error</strong>; up to <code>−1.66 pp</code> F1 at modern endpoints and <code>8.94%</code> error in 1985). <strong>COHERA cuts this boundary penalty roughly in half</strong> (<code>+0.27 to +0.46 pp</code> vs. interior; slashing 1985 error to <code>7.48%</code> and lifting 1985 F1 by <code>+6.56 pp</code>) and hardens endpoints with the <code>60% / 40%</code> raw-probability guards — nevertheless, users should treat the <strong>first year and the final 1–2 years</strong> of any multi-year series as higher-uncertainty preliminary estimates that naturally stabilize when the following year is incorporated.
+        </div>
       </section>
 
       <!-- 6. Stage 3 (TPS) -->
@@ -655,7 +749,7 @@ flowchart TD
           </figure>
           <figure style="margin:0;">
             <img src="figures/fig_s2_tps_seams_before_after.jpg" alt="Subtle IBGE 1:250k chart seam removal at Sentinel-2 10 m" loading="lazy" />
-            <figcaption><strong>Figure 9.</strong> Real 10 m Sentinel-2 proof across IBGE 1:250k chart borders (e.g., <code>SD-23-Z-B | SD-23-Z-A</code>): subtle chart seams removed while lifting both <code>85k</code> and <code>64k</code> F1.</figcaption>
+            <figcaption><strong>Figure 9.</strong> Real 10 m Sentinel-2 proof across IBGE 1:250k chart borders (e.g., <code>SD-23-Z-B | SD-23-Z-A</code>): subtle chart seams removed while lifting out-of-sample <code>85k</code> F1.</figcaption>
           </figure>
         </div>
       </section>
@@ -668,8 +762,8 @@ flowchart TD
             <thead>
               <tr>
                 <th>Component / Hyperparameter</th>
-                <th><code>landsat30</code> (<code>configs/cohera_landsat30.yaml</code>)</th>
-                <th><code>sentinel2_10m</code> (<code>configs/cohera_s2_10m.yaml</code>)</th>
+                <th><code>landsat30</code> Preset</th>
+                <th><code>sentinel2_10m</code> Preset</th>
               </tr>
             </thead>
             <tbody>
@@ -681,7 +775,7 @@ flowchart TD
               <tr><td><strong>Temporal Linear Valley Guard</strong></td><td>Frangi $\sigma=(0.7,\,1.2,\,2.0)$, Closing <code>7×7</code>, persist. 3 yrs</td><td>Frangi $\sigma=(0.8,\,1.5,\,2.8)$, Closing <code>9×9</code>, persist. 2 yrs</td></tr>
               <tr><td><strong>Guarded 8-Connected Sieve</strong></td><td>Remove/fill <code>&lt; 6 px</code> (~0.54 ha)</td><td>Remove <code>&lt; 50 px</code> (0.50 ha) · fill <code>&lt; 20 px</code> (0.20 ha)</td></tr>
               <tr><td><strong>Anti-Road Filter (Filament v2)</strong></td><td>Disabled by default</td><td><strong>Enabled</strong> (<code>r_core=2.5 px</code>, <code>span≥120 m</code>, <code>iso≥5.5</code>, <code>raw&lt;0.80</code>)</td></tr>
-              <tr><td><strong>Strict Zero Oscillations</strong></td><td><code>010, 101, 11011, 110011, 1100011 = 0</code></td><td><code>010, 101, 11011, 110011 = 0</code></td></tr>
+              <tr><td><strong>Temporal Rules &amp; Edge Guards</strong></td><td>Symmetric 1–2 yr + 3-yr pasture gap fill + <code>60/40%</code> edges</td><td>Symmetric 1–2 yr + <code>60/40%</code> boundary-year guards</td></tr>
               <tr><td><strong>Stage 3 (<code>cohera.tps</code>)</strong></td><td>WRS-2 grid (727 borders), $L = 22\text{ km}$, <code>2×</code></td><td>176 IBGE charts, $L = 20\text{ km}$ + same-class guard <code>&lt; 45 pp</code></td></tr>
             </tbody>
           </table>
@@ -709,14 +803,14 @@ flowchart TD
                   <th class="num">UA (%)</th>
                   <th class="num">PA (%)</th>
                   <th class="num">IoU (%)</th>
-                  <th class="num">0→1 Trans.</th>
-                  <th class="num">1→0 Trans.</th>
+                  <th class="num">Entry (0 → 1)</th>
+                  <th class="num">Exit (1 → 0)</th>
                   <th class="num">Oscillations</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><code>2-FILTER</code> (Baseline <code>5×3×3</code> Median)</td>
+                  <td>Legacy <code>5×3×3</code> Median</td>
                   <td class="num">92.05</td><td class="num">80.54</td><td class="num">88.14</td><td class="num">74.15</td><td class="num">67.42</td>
                   <td class="num">26.17%</td><td class="num">20.43%</td><td class="num">5,913+</td>
                 </tr>
@@ -726,9 +820,9 @@ flowchart TD
                   <td class="num">39.23%</td><td class="num">24.16%</td><td class="num">273</td>
                 </tr>
                 <tr class="highlight">
-                  <td><code>COHERA-L30 Final</code> (Stages 1+2+3 + Zero-Osc)</td>
-                  <td class="num">92.91</td><td class="num">82.88 (+2.34)</td><td class="num">89.24</td><td class="num">77.36</td><td class="num">70.76</td>
-                  <td class="num">41.61% (+15.44)</td><td class="num">25.43% (+5.00)</td><td class="num">0 / 0 / 0 / 0</td>
+                  <td><code>COHERA-L30 v2</code> (Stages 1+2+3 + Symmetric &amp; 60/40 Edges)</td>
+                  <td class="num">92.91</td><td class="num">82.86 (+2.32)</td><td class="num">89.26</td><td class="num">77.32</td><td class="num">70.74</td>
+                  <td class="num">41.84% (+15.67)</td><td class="num">25.67% (+5.24)</td><td class="num">0</td>
                 </tr>
               </tbody>
             </table>
@@ -750,11 +844,11 @@ flowchart TD
                 </tr>
               </thead>
               <tbody>
-                <tr><td><strong>Amazon</strong></td><td class="num"><strong>87.57%</strong></td><td class="num">+2.03 pp</td><td>Cloud reliability gate (<code>n_obs</code>) prevents false dropouts in cloudy years</td></tr>
-                <tr><td><strong>Caatinga</strong></td><td class="num"><strong>75.83%</strong></td><td class="num">+1.10 pp</td><td><code>cohera.tps</code> removes severe WRS-2 semi-arid scene seams</td></tr>
-                <tr><td><strong>Cerrado</strong></td><td class="num"><strong>82.53%</strong></td><td class="num">+2.38 pp</td><td>Preservation of riparian APPs, streams, and rural highways</td></tr>
-                <tr><td><strong>Atlantic Forest</strong></td><td class="num"><strong>83.08%</strong></td><td class="num">+3.20 pp</td><td>Largest F1 gain; narrow stream protection across complex terrain</td></tr>
-                <tr><td><strong>Pampa</strong></td><td class="num"><strong>85.78%</strong></td><td class="num">+2.77 pp</td><td>Unified pastoral rule (<code>FORMAÇÃO CAMPESTRE = 1</code>) + CRF priors</td></tr>
+                <tr><td><strong>Amazon</strong></td><td class="num"><strong>87.55%</strong></td><td class="num">+2.02 pp</td><td>Cloud reliability gate prevents false dropouts in cloudy years</td></tr>
+                <tr><td><strong>Caatinga</strong></td><td class="num"><strong>75.82%</strong></td><td class="num">+1.08 pp</td><td><code>cohera.tps</code> removes severe WRS-2 semi-arid scene seams</td></tr>
+                <tr><td><strong>Cerrado</strong></td><td class="num"><strong>82.52%</strong></td><td class="num">+2.37 pp</td><td>Preservation of riparian APPs, streams, and rural highways</td></tr>
+                <tr><td><strong>Atlantic Forest</strong></td><td class="num"><strong>83.06%</strong></td><td class="num">+3.18 pp</td><td>Largest F1 gain; narrow stream protection across complex terrain</td></tr>
+                <tr><td><strong>Pampa</strong></td><td class="num"><strong>85.77%</strong></td><td class="num">+2.76 pp</td><td>Unified native grassland pastoral rule + CRF ecological priors</td></tr>
                 <tr><td><strong>Pantanal</strong></td><td class="num"><strong>78.98%</strong></td><td class="num">UA 91.28% vs 77.94%</td><td>Suppression of seasonal flooding false positives &amp; scene seams</td></tr>
               </tbody>
             </table>
@@ -766,53 +860,57 @@ flowchart TD
             <table>
               <thead>
                 <tr>
-                  <th>Scope / S2 10 m Pipeline (Unbiased OOS-10m)</th>
-                  <th class="num">85k OA</th>
-                  <th class="num">85k F1</th>
-                  <th class="num">85k UA</th>
-                  <th class="num">85k PA</th>
-                  <th class="num">64k F1</th>
-                  <th class="num">64k T01 / T10</th>
-                  <th class="num">64k Y25 F1</th>
+                  <th>Scope / S2 10 m Pipeline (Unbiased OOS-10m · 85k Validation)</th>
+                  <th class="num">OA (%)</th>
+                  <th class="num">F1 (%)</th>
+                  <th class="num">UA (%)</th>
+                  <th class="num">PA (%)</th>
+                  <th class="num">Entry (0 → 1)</th>
+                  <th class="num">Exit (1 → 0)</th>
                   <th class="num">Osc.</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>176 charts — <code>tsmedian 5×3×3</code></td>
+                  <td>176 charts — Legacy <code>5×3×3</code> Median</td>
                   <td class="num">90.56%</td><td class="num">84.24%</td><td class="num">91.23%</td><td class="num">78.24%</td>
-                  <td class="num">82.04%</td><td class="num">10.02% / 18.46%</td><td class="num">81.48%</td><td class="num">137</td>
+                  <td class="num">29.34%</td><td class="num">25.99%</td><td class="num">135</td>
                 </tr>
                 <tr>
                   <td>176 charts — <code>COHERA-S2 v1</code></td>
                   <td class="num">91.23%</td><td class="num">85.37%</td><td class="num">91.99%</td><td class="num">79.64%</td>
-                  <td class="num">81.65%</td><td class="num">14.29% / 17.31%</td><td class="num">80.61%</td><td class="num">0</td>
+                  <td class="num">30.19%</td><td class="num">23.67%</td><td class="num">13</td>
                 </tr>
-                <tr class="highlight">
-                  <td>176 charts — <code>COHERA-S2 v2_noroads</code></td>
+                <tr>
+                  <td>176 charts — <code>COHERA-S2 v2</code> (+ Filament v2)</td>
                   <td class="num">91.26%</td><td class="num">85.37%</td><td class="num">92.40%</td><td class="num">79.33%</td>
-                  <td class="num">81.72%</td><td class="num">14.35% / 17.49%</td><td class="num">80.69%</td><td class="num">0</td>
-                </tr>
-                <tr>
-                  <td>Cerrado — <code>tsmedian 5×3×3</code></td>
-                  <td class="num">92.86%</td><td class="num">87.84%</td><td class="num">94.40%</td><td class="num">82.14%</td>
-                  <td class="num">86.05%</td><td class="num">14.02% / 24.97%</td><td class="num">85.52%</td><td class="num">67</td>
-                </tr>
-                <tr>
-                  <td>Cerrado — <code>COHERA-S2 v1</code></td>
-                  <td class="num">93.16%</td><td class="num">88.45%</td><td class="num">94.09%</td><td class="num">83.45%</td>
-                  <td class="num">86.03%</td><td class="num">17.51% / 25.73%</td><td class="num">85.70%</td><td class="num">0</td>
+                  <td class="num">29.11%</td><td class="num">23.28%</td><td class="num">13</td>
                 </tr>
                 <tr class="highlight">
-                  <td>Cerrado — <code>COHERA-S2 v2_noroads</code></td>
+                  <td>176 charts — <code>COHERA-S2 v3</code> (+ Symmetric &amp; 60/40 Edges)</td>
+                  <td class="num">91.23%</td><td class="num">85.30%</td><td class="num">92.46%</td><td class="num">79.17%</td>
+                  <td class="num">29.45%</td><td class="num">24.54%</td><td class="num">0</td>
+                </tr>
+                <tr>
+                  <td>Cerrado — Legacy <code>5×3×3</code> Median</td>
+                  <td class="num">92.86%</td><td class="num">87.84%</td><td class="num">94.40%</td><td class="num">82.14%</td>
+                  <td class="num">38.12%</td><td class="num">31.68%</td><td class="num">63</td>
+                </tr>
+                <tr>
+                  <td>Cerrado — <code>COHERA-S2 v2</code> (+ Filament v2)</td>
                   <td class="num">93.16%</td><td class="num">88.41%</td><td class="num">94.51%</td><td class="num">83.06%</td>
-                  <td class="num">86.07%</td><td class="num">17.74% / 25.83%</td><td class="num">85.76%</td><td class="num">0</td>
+                  <td class="num">37.61%</td><td class="num">31.27%</td><td class="num">6</td>
+                </tr>
+                <tr class="highlight">
+                  <td>Cerrado — <code>COHERA-S2 v3</code> (+ Symmetric &amp; 60/40 Edges)</td>
+                  <td class="num">93.14%</td><td class="num">88.36%</td><td class="num">94.54%</td><td class="num">82.94%</td>
+                  <td class="num">37.93%</td><td class="num">32.53%</td><td class="num">0</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p style="font-size:0.9rem;color:var(--text-muted);">
-            Audited on 32,944 <code>85k</code> points (20,851 in Cerrado) + 15,624 independent <code>64k</code> points (&gt; 300 m away from <code>85k</code>), including unseen year <strong>2025</strong> (never seen during <code>COHERA-S2</code> training). <code>v2_noroads</code> outperforms both <code>v1</code> and <code>tsmedian</code> across every independent <code>64k</code> Cerrado metric and in <code>85k</code> User's Accuracy.
+            Audited exclusively on the independent 85k LAPIG validation sample (32,944 points across the 176 IBGE charts; 20,851 inside the Cerrado biome, 2020–2024, weighted by design weights). <code>COHERA-S2 v3</code> reaches peak User's Accuracy (<code>94.54%</code>), beats the legacy median in both entry/exit stability and pasture exit recall (<code>32.53%</code> vs. <code>31.68%</code>), and eliminates 100% of 1- and 2-year temporal oscillations.
           </p>
         </div>
       </section>
@@ -859,8 +957,11 @@ clean_bin, removed_mask = guards.surgical_filament_road_filter_v2(
     min_span_px=12, max_mean_width=3.4, min_iso=5.5, max_raw_med=0.80,
 )
 
-# 3. Strict zero temporal oscillations (010, 101, 11011, 110011, 1100011 = 0)
-clean_series = guards.enforce_zero_oscillations(binary_stack_tyx, axis=0)
+# 3. Symmetric zero-oscillation rules + 60/40 raw-probability boundary guards
+clean_series = guards.enforce_zero_oscillations(
+    binary_stack_tyx, axis=0, raw_prob=raw_stack_tyx,
+    remove_001100=True, boundary_hi=0.60, boundary_lo=0.40,
+)
 
 # 4. Stage 3 / Standalone: TPS (Tile Probability Seam) via 2-Pass Screened Poisson
 delta_total, d_pass1, d_pass2 = tps.solve_two_pass_tps(
@@ -944,7 +1045,7 @@ delta_total, d_pass1, d_pass2 = tps.solve_two_pass_tps(
       </section>
 
       <footer>
-        <span><strong>COHERA</strong> (v1.1.0 · TLMG + Guards + TPS) · MIT License · Author: <a href="https://github.com/vieiramesquita" target="_blank" rel="noopener">vieiramesquita</a></span>
+        <span><strong>COHERA</strong> (v1.2.0 · TLMG + Guards + TPS) · MIT License · Author: <a href="https://github.com/vieiramesquita" target="_blank" rel="noopener">vieiramesquita</a></span>
         <span><a href="EXECUTIVE_SCIENTIFIC_GUIDE.md">Executive Guide (.md)</a> · <a href="https://github.com/vieiramesquita/COHERA" target="_blank" rel="noopener">Source Code on GitHub</a></span>
       </footer>
     </main>

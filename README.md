@@ -1,6 +1,6 @@
 # COHERA — Contextual Harmonization & Ecological Regularization Architecture
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](CHANGELOG.md)
 [![Docs](https://img.shields.io/badge/GitHub%20Pages-Full%20Methodology-0f766e.svg)](https://vieiramesquita.github.io/COHERA/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
@@ -8,8 +8,8 @@
 **COHERA** (*Contextual Harmonization & Ecological Regularization Architecture*) is a modular 3-stage framework for spatio-temporal probabilistic post-processing and seam harmonization of multi-year satellite land-cover probability cubes (**Landsat 30 m** and **Sentinel-2 10 m**). Developed and benchmarked on **MapBiomas** national pasture mapping across Brazil, it is general-purpose and applicable to any probabilistic land-cover class.
 
 Replacing traditional multidimensional median filters (`5×3×3`), **COHERA** integrates three complementary submodules:
-1. **`cohera.tlmg` — Stage 1 (*Transition Learning Multidimensional Gap*):** center-contrast spatial encoder (`Contrast3x3` at 30 m; `DualRing5x5` at 10 m), clear-observation reliability gate (24-month useful-scene `n_obs`), `BiGRU + Self-Attention`, and biome-conditioned `Linear-Chain CRF`.
-2. **`cohera.guards` — Stage 2 (Spatial & Morphological Guards):** edge-aware bilateral *Potts-MRF*, persistent center-pixel veto, temporal linear valley guard (*Frangi Vesselness* + *Black Top-Hat*), guarded 8-connected sieve, surgical **Filament v2** road/pivot-ring filter (10 m), and strict **zero temporal oscillations** (`010`, `101`, `11011`, `110011`, `1100011 = 0`).
+1. **`cohera.tlmg` — Stage 1 (*Transition Learning Multidimensional Gap*):** center-contrast spatial encoder (`Contrast3x3` at 30 m; `DualRing5x5` at 10 m), clear-observation reliability gate (24-month useful-scene observation counts), `BiGRU + Self-Attention`, and biome-conditioned `Linear-Chain CRF`.
+2. **`cohera.guards` — Stage 2 (Spatial, Morphological & Temporal Guards):** edge-aware bilateral *Potts-MRF*, persistent center-pixel veto, temporal linear valley guard (*Frangi Vesselness* + *Black Top-Hat*), guarded 8-connected sieve, surgical **Filament v2** road/pivot-ring filter (10 m), symmetric oscillation suppression (1- and 2-year isolated pulses/dropouts, plus 3-year gaps kept as consolidated pasture), and `60% / 40%` raw-probability boundary-year guards.
 3. **`cohera.tps` — Stage 3 (Optional / Standalone — *Tile Probability Seam*):** radiometric and model seam harmonization across orbital tiling grids (Landsat WRS-2 scenes and IBGE 1:250k charts) via 2-pass exact-BC *Screened Poisson* in pixelwise median log-odds with a *Step-vs-Slope* guard and zero spatial blurring.
 
 > 📖 **Full methodology, mathematical formulation, interactive diagrams, visual proofs, and 16 verified DOI references:** visit **[vieiramesquita.github.io/COHERA](https://vieiramesquita.github.io/COHERA/)** (or read the [Executive & Scientific Guide](docs/EXECUTIVE_SCIENTIFIC_GUIDE.md)).
@@ -18,12 +18,12 @@ Replacing traditional multidimensional median filters (`5×3×3`), **COHERA** in
 
 ## Key Audited Results
 
-| Sensor / Scope | Pipeline | OA (`85k`) | F1 (`85k`) | UA (`85k`) | PA (`85k`) | `0→1` Trans. | Oscillations |
+| Sensor / Scope | Pipeline | OA (`85k`) | F1 (`85k`) | UA (`85k`) | PA (`85k`) | Entry (`0 → 1`) / Exit (`1 → 0`) | Spurious Oscillations |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **Landsat 30 m** · Brazil (1984–2025) | `5×3×3` Median | 92.05% | 80.54% | 88.14% | 74.15% | 26.17% | `5,913+` |
-| **Landsat 30 m** · Brazil (1984–2025) | **`COHERA-L30`** (`TLMG v3 + TPS v2`) | **92.91%** | **82.88%** (`+2.34`) | **89.24%** | **77.36%** | **41.61%** (`+15.44`) | **`0`** |
-| **Sentinel-2 10 m** · Cerrado (2020–2025, OOS-10m) | `tsmedian 5×3×3` | 92.86% | 87.84% | 94.40% | 82.14% | 14.02% (`64k`) | `67` |
-| **Sentinel-2 10 m** · Cerrado (2020–2025, OOS-10m) | **`COHERA-S2`** (`v2_noroads`) | **93.16%** | **88.41%** (`+0.57`) | **94.51%** | **83.06%** | **17.74%** (`64k`) | **`0`** |
+| **Landsat 30 m** · Brazil (1984–2025) | Legacy `5×3×3` Median | 92.05% | 80.54% | 88.14% | 74.15% | 26.17% / 20.43% | `5,913+` |
+| **Landsat 30 m** · Brazil (1984–2025) | **`COHERA-L30 v2`** | **92.91%** | **82.86%** (`+2.32`) | **89.26%** | **77.32%** | **41.84% / 25.67%** | **`0`** |
+| **Sentinel-2 10 m** · Cerrado (2020–2025, OOS-10m) | Legacy `5×3×3` Median | 92.86% | 87.84% | 94.40% | 82.14% | 38.12% / 31.68% | `63` |
+| **Sentinel-2 10 m** · Cerrado (2020–2025, OOS-10m) | **`COHERA-S2 v3`** | **93.14%** | **88.36%** (`+0.52`) | **94.54%** | **82.94%** | **37.93% / 32.53%** | **`0`** |
 
 ---
 
@@ -43,9 +43,12 @@ from cohera import load_preset, guards, tps
 
 cfg = load_preset("sentinel2_10m")  # or "landsat30"
 
-# Stage 2: Surgical road/pivot-ring filament filter (v2) + strict zero oscillations
+# Stage 2: Surgical road/pivot-ring filter (v2) + symmetric zero-oscillation & 60/40 boundary guards
 clean_bin, removed = guards.surgical_filament_road_filter_v2(bin_2d, raw_tmed3_f)
-clean_series = guards.enforce_zero_oscillations(binary_stack_tyx, axis=0)
+clean_series = guards.enforce_zero_oscillations(
+    binary_stack_tyx, axis=0, raw_prob=raw_stack_tyx,
+    remove_001100=True, boundary_hi=0.60, boundary_lo=0.40,
+)
 
 # Stage 3 (integrated or standalone): TPS — Tile Probability Seam
 delta, d1, d2 = tps.solve_two_pass_tps(
@@ -58,23 +61,12 @@ delta, d1, d2 = tps.solve_two_pass_tps(
 
 ---
 
-## Repository Structure
+## Package Overview
 
-```text
-COHERA/
-├── .github/workflows/ci.yml             # Automated CI (Python 3.10 & 3.12)
-├── cohera/                              # Installable Python package
-│   ├── tlmg.py                          # Stage 1: TLMG_L30_BiGRU_CRF, TLMG_S2_BiGRU_CRF, BiomeLinearChainCRF
-│   ├── guards.py                        # Stage 2: Bilateral Potts-MRF, Frangi + Top-Hat, Sieve, Filament v2, Zero-Osc
-│   ├── presets.py & cli.py              # YAML preset loader and `cohera` CLI
-│   └── tps/screened_poisson.py          # Stage 3 / Standalone: TPS (Tile Probability Seam)
-├── configs/                             # Presets (cohera_landsat30, cohera_s2_10m) & expert_priors.yaml
-├── docs/                                # GitHub Pages site (index.html) & Executive Scientific Guide
-├── examples/                            # Self-contained quickstart (quickstart_cohera.py)
-├── tests/                               # Automated unit test suite (test_cohera.py)
-├── CITATION.cff                         # GitHub citation metadata
-└── pyproject.toml
-```
+- `cohera.tlmg` — Stage 1 neural sequence + biome-conditioned CRF models (`TLMG_L30_BiGRU_CRF`, `TLMG_S2_BiGRU_CRF`).
+- `cohera.guards` — Stage 2 bilateral Potts-MRF, temporal Frangi + Black Top-Hat, guarded sieve, Filament v2 road filter, symmetric zero-oscillation rules, and `60% / 40%` boundary-year guards.
+- `cohera.tps` — Stage 3 / standalone *Tile Probability Seam* (2-pass Screened Poisson in pixelwise median log-odds).
+- `cohera.presets` & `cohera` CLI — Built-in `landsat30` and `sentinel2_10m` presets and ecological priors.
 
 ## License
 

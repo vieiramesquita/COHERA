@@ -53,14 +53,24 @@ def main():
         f"road removed={removed[25:27, 44:90].mean()*100:.1f}%"
     )
 
-    # 3. Stage 2b: Strict Zero Temporal Oscillations
+    # 3. Stage 2b: Strict Zero Temporal Oscillations + 60/40 Raw Boundary Guards
     noisy_series = np.array([
-        [0, 1, 0, 0, 0, 0, 0],  # 010 pulse -> 0000000
-        [1, 1, 0, 0, 0, 1, 1],  # 1100011 gap -> 1111111
-        [1, 1, 0, 0, 1, 1, 1],  # 110011 gap -> 1111111
+        [0, 1, 0, 0, 0, 0, 0],  # 1-yr pulse (0->1->0) -> 0
+        [1, 1, 0, 0, 0, 1, 1],  # 3-yr gap inside consolidated pasture -> kept as Pasture (1)
+        [0, 0, 1, 1, 0, 0, 0],  # symmetric 2-yr false pulse (0->0->1->1->0->0) -> 0
+        [0, 0, 0, 0, 0, 0, 1],  # uncertain final-year spike (raw=0.55 < 0.60) -> 0
     ], dtype=np.uint8)
-    clean_series = enforce_zero_oscillations(noisy_series, axis=-1)
-    print("Stage 2b Zero-Oscillations:\n", clean_series)
+    raw_series = np.array([
+        [0.10, 0.62, 0.10, 0.10, 0.10, 0.10, 0.10],
+        [0.90, 0.90, 0.05, 0.05, 0.05, 0.90, 0.90],
+        [0.10, 0.10, 0.65, 0.65, 0.10, 0.10, 0.10],
+        [0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.55],
+    ], dtype=np.float32)
+    clean_series = enforce_zero_oscillations(
+        noisy_series, axis=-1, raw_prob=raw_series,
+        remove_001100=True, gap3_min_raw_prob=None, boundary_hi=0.60, boundary_lo=0.40,
+    )
+    print("Stage 2b Zero-Oscillations + Boundary Guards:\n", clean_series)
 
     # 4. Stage 3 / Standalone: TPS (Tile Probability Seam)
     tile_ids = np.zeros((40, 40), dtype=np.int16)

@@ -11,7 +11,7 @@ for multi-year satellite land-cover probability cubes (Landsat 30 m & Sentinel-2
     2-Pass Iterative Exact-BC Screened Poisson in pixelwise median log-odds.
 """
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 from cohera import tlmg, guards, tps
 from cohera.presets import load_preset, list_presets

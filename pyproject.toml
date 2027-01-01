@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cohera"
-version = "1.1.0"
+version = "1.2.0"
 description = "COHERA — Contextual Harmonization & Ecological Regularization Architecture (TLMG + Spatial/Morphological Guards + TPS) for multi-year satellite land-cover time series"
 readme = "README.md"
 license = {text = "MIT"}

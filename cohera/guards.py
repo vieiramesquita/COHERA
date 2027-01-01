@@ -282,50 +282,122 @@ def surgical_filament_road_filter_v2(
     return (b & (~rm_mask)).astype(np.uint8), rm_mask
 
 
-def enforce_zero_oscillations(bin_arr, axis=-1):
-    """Eliminate spurious temporal oscillations (010, 101, 11011, 110011, 1100011) to EXACT zero.
+def enforce_zero_oscillations(
+    bin_arr,
+    axis=-1,
+    raw_prob=None,
+    remove_001100=True,
+    gap3_min_raw_prob=None,
+    boundary_hi=0.60,
+    boundary_lo=0.40,
+    enable_boundary_guards=True,
+):
+    """Eliminate spurious temporal oscillations and uncertain boundary-year wobbles.
 
-    Accepts any shape (e.g. (N, T) with axis=-1 or (T, H, W) with axis=0) and returns uint8 array.
+    Interior iterative rules (converged to exact zero):
+      - 1-year isolated pulse (`0 -> 1 -> 0 => 0`) and 1-year dropout (`1 -> 0 -> 1 => 1`),
+        also eliminating `1 -> 1 -> 0 -> 1 -> 1` and alternating bounces.
+      - 2-year dropout inside consolidated pasture (`1 -> 1 -> 0 -> 0 -> 1 -> 1 => 1`, 43.8x noise/signal).
+      - Symmetric 2-year false pulse (`0 -> 0 -> 1 -> 1 -> 0 -> 0 => 0`, 44.3x noise/signal).
+      - 3-year gap inside consolidated pasture (`1 -> 1 -> 0 -> 0 -> 0 -> 1 -> 1 => 1` for T >= 7;
+        kept as consolidated Pasture by default with `gap3_min_raw_prob=None`, or optionally
+        probability-gated by passing a float threshold in `[0, 1]`).
+
+    Optional boundary-year guards (when `enable_boundary_guards=True` and `raw_prob` is provided,
+    symmetrically centered around 50% +/- 10 pp -> `boundary_hi=0.60`, `boundary_lo=0.40`):
+      - Start edge (`1 -> 0 -> 0` at t=0): keeps `1` only if `raw_prob[..., 0] >= boundary_hi`.
+        (Start `0 -> 1 -> 1` is intentionally not forced to preserve genuine first-year expansion.)
+      - End edge (`0 -> 0 -> 1` at t=T-1): keeps `1` only if `raw_prob[..., -1] >= boundary_hi`.
+      - End edge (`1 -> 1 -> 0` at t=T-1): keeps `0` only if `raw_prob[..., -1] <= boundary_lo`.
+
+    Accepts any shape (e.g. `(N, T)` with `axis=-1` or `(T, H, W)` with `axis=0`).
+    `raw_prob` may be scaled in `[0, 1]`, `[0, 100]` (with 255=NoData), or `[0, 10000]`.
     """
     arr = np.moveaxis(bin_arr.astype(np.uint8, copy=True), axis, -1)
     orig_shape = arr.shape
     T = orig_shape[-1]
     out = arr.reshape(-1, T)
 
-    for _ in range(4):
-        changed = False
-        if T >= 7:
-            m7 = (
-                (out[:, :-6] == 1) & (out[:, 1:-5] == 1)
-                & (out[:, 2:-4] == 0) & (out[:, 3:-3] == 0) & (out[:, 4:-2] == 0)
-                & (out[:, 5:-1] == 1) & (out[:, 6:] == 1)
-            )
-            if m7.any():
-                r, c = np.nonzero(m7)
-                out[r, c + 2] = 1; out[r, c + 3] = 1; out[r, c + 4] = 1
-                changed = True
-        if T >= 6:
-            m6 = (
-                (out[:, :-5] == 1) & (out[:, 1:-4] == 1)
-                & (out[:, 2:-3] == 0) & (out[:, 3:-2] == 0)
-                & (out[:, 4:-1] == 1) & (out[:, 5:] == 1)
-            )
-            if m6.any():
-                r, c = np.nonzero(m6)
-                out[r, c + 2] = 1; out[r, c + 3] = 1
-                changed = True
-        if T >= 3:
-            m101 = (out[:, :-2] == 1) & (out[:, 1:-1] == 0) & (out[:, 2:] == 1)
-            if m101.any():
-                r, c = np.nonzero(m101)
-                out[r, c + 1] = 1
-                changed = True
-            m010 = (out[:, :-2] == 0) & (out[:, 1:-1] == 1) & (out[:, 2:] == 0)
-            if m010.any():
-                r, c = np.nonzero(m010)
-                out[r, c + 1] = 0
-                changed = True
-        if not changed:
-            break
+    rp = None
+    if raw_prob is not None:
+        rp_mv = np.moveaxis(np.asarray(raw_prob, dtype=np.float32), axis, -1).reshape(-1, T)
+        max_v = float(np.nanmax(rp_mv[rp_mv != 255])) if rp_mv.size > 0 and (rp_mv != 255).any() else 1.0
+        if max_v > 100.5:
+            rp = np.clip(rp_mv / 10000.0, 0.0, 1.0)
+        elif max_v > 1.5:
+            rp = np.where(rp_mv == 255.0, 0.5, np.clip(rp_mv / 100.0, 0.0, 1.0))
+        else:
+            rp = np.clip(rp_mv, 0.0, 1.0)
+
+    def _interior_pass():
+        for _ in range(6):
+            changed = False
+            if T >= 7:
+                m7 = (
+                    (out[:, :-6] == 1) & (out[:, 1:-5] == 1)
+                    & (out[:, 2:-4] == 0) & (out[:, 3:-3] == 0) & (out[:, 4:-2] == 0)
+                    & (out[:, 5:-1] == 1) & (out[:, 6:] == 1)
+                )
+                if m7.any():
+                    r, c = np.nonzero(m7)
+                    if rp is not None and gap3_min_raw_prob is not None:
+                        gap_p = (rp[r, c + 2] + rp[r, c + 3] + rp[r, c + 4]) / 3.0
+                        keep = gap_p >= float(gap3_min_raw_prob)
+                        r, c = r[keep], c[keep]
+                    if len(r) > 0:
+                        out[r, c + 2] = 1; out[r, c + 3] = 1; out[r, c + 4] = 1
+                        changed = True
+            if T >= 6:
+                m6 = (
+                    (out[:, :-5] == 1) & (out[:, 1:-4] == 1)
+                    & (out[:, 2:-3] == 0) & (out[:, 3:-2] == 0)
+                    & (out[:, 4:-1] == 1) & (out[:, 5:] == 1)
+                )
+                if m6.any():
+                    r, c = np.nonzero(m6)
+                    out[r, c + 2] = 1; out[r, c + 3] = 1
+                    changed = True
+                if remove_001100:
+                    m6p = (
+                        (out[:, :-5] == 0) & (out[:, 1:-4] == 0)
+                        & (out[:, 2:-3] == 1) & (out[:, 3:-2] == 1)
+                        & (out[:, 4:-1] == 0) & (out[:, 5:] == 0)
+                    )
+                    if m6p.any():
+                        r, c = np.nonzero(m6p)
+                        out[r, c + 2] = 0; out[r, c + 3] = 0
+                        changed = True
+            if T >= 3:
+                m101 = (out[:, :-2] == 1) & (out[:, 1:-1] == 0) & (out[:, 2:] == 1)
+                if m101.any():
+                    r, c = np.nonzero(m101)
+                    out[r, c + 1] = 1
+                    changed = True
+                m010 = (out[:, :-2] == 0) & (out[:, 1:-1] == 1) & (out[:, 2:] == 0)
+                if m010.any():
+                    r, c = np.nonzero(m010)
+                    out[r, c + 1] = 0
+                    changed = True
+            if not changed:
+                break
+
+    _interior_pass()
+
+    if enable_boundary_guards and rp is not None and T >= 3:
+        b_chg = False
+        m_s100 = (out[:, 0] == 1) & (out[:, 1] == 0) & (out[:, 2] == 0) & (rp[:, 0] < float(boundary_hi))
+        if m_s100.any():
+            out[m_s100, 0] = 0
+            b_chg = True
+        m_e001 = (out[:, -3] == 0) & (out[:, -2] == 0) & (out[:, -1] == 1) & (rp[:, -1] < float(boundary_hi))
+        if m_e001.any():
+            out[m_e001, -1] = 0
+            b_chg = True
+        m_e110 = (out[:, -3] == 1) & (out[:, -2] == 1) & (out[:, -1] == 0) & (rp[:, -1] > float(boundary_lo))
+        if m_e110.any():
+            out[m_e110, -1] = 1
+            b_chg = True
+        if b_chg:
+            _interior_pass()
 
     return np.moveaxis(out.reshape(orig_shape), -1, axis)

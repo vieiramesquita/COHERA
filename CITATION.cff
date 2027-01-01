@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "COHERA: Contextual Harmonization & Ecological Regularization Architecture (TLMG + Guards + TPS)"
 message: "If you use COHERA (or its TLMG, Guards, or TPS submodules) in your research or operational land-cover mapping, please cite this repository."
 type: software
-version: "1.1.0"
+version: "1.2.0"
 license: MIT
 repository-code: "https://github.com/vieiramesquita/COHERA"
 url: "https://vieiramesquita.github.io/COHERA/"
