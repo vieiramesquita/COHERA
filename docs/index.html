@@ -151,6 +151,7 @@
       line-height: 1.15; margin: 0 0 14px; font-weight: 700;
     }
     .hero p { font-size: 1.04rem; color: #e2e8f0; max-width: 780px; margin: 0 0 24px; }
+    .hero code { background: rgba(255, 255, 255, 0.14); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.22); }
     .hero a { color: #5eead4; text-decoration: underline; text-underline-offset: 2px; }
     .hero a:hover { color: #ccfbf1; }
     .kpi-grid {
@@ -200,15 +201,15 @@
       padding: 16px 22px; margin: 16px 0 20px; overflow-x: auto; box-shadow: var(--shadow);
     }
     .math-box .eq-label {
-      font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-      color: var(--text-muted); margin-bottom: 6px;
+      font-size: 0.84rem; font-weight: 700; letter-spacing: 0.01em;
+      color: var(--primary); margin-bottom: 8px;
     }
 
     /* Tables */
     .table-wrap { overflow-x: auto; margin: 18px 0 24px; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
     table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
     th, td { padding: 10px 13px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { background: var(--surface-alt); font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); }
+    th { background: var(--surface-alt); font-weight: 700; font-size: 0.84rem; letter-spacing: 0.01em; color: var(--text); }
     tr:last-child td { border-bottom: none; }
     tr.highlight td { background: var(--primary-soft); font-weight: 600; }
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -331,7 +332,7 @@
 
       <h4>Mathematical Methodology</h4>
       <a class="toc-link" href="#stage1">4. Stage 1 — cohera.tlmg</a>
-      <a class="toc-link toc-sub" href="#encoder">Spatial Encoder (3×3 / DualRing)</a>
+      <a class="toc-link toc-sub" href="#encoder">Spatial Encoder (3×3 &amp; Dual-Ring 5×5)</a>
       <a class="toc-link toc-sub" href="#cloud-gate">Observation Reliability Gate</a>
       <a class="toc-link toc-sub" href="#biome-crf">Biome-Conditioned CRF</a>
 
@@ -437,8 +438,13 @@
       <section id="architecture">
         <h2>3. 3-Stage Modular Architecture</h2>
         <p>
-          <strong>COHERA</strong> separates temporal transition learning, spatial/morphological integrity, and cross-tile harmonization into three composable submodules: <code>cohera.tlmg</code> (Stage 1 — <a href="https://doi.org/10.3115/v1/D14-1179" target="_blank" rel="noopener"><strong>Bidirectional Gated Recurrent Unit (BiGRU)</strong></a> [<a href="https://doi.org/10.1109/78.650093" target="_blank" rel="noopener">bidirectional RNN</a>] + <a href="https://doi.org/10.48550/arXiv.1706.03762" target="_blank" rel="noopener"><strong>Multi-Head Self-Attention</strong></a> + biome-conditioned <a href="https://repository.upenn.edu/items/c9aea099-b5c8-4fdd-901c-15b6f889e4a7" target="_blank" rel="noopener"><strong>Conditional Random Field (CRF)</strong></a>), <code>cohera.guards</code> (Stage 2 — bilateral <a href="https://doi.org/10.1109/TPAMI.1984.4767596" target="_blank" rel="noopener"><strong>Potts Markov Random Field (MRF)</strong></a>, linear valley protection, surgical road filtering, and temporal oscillation guards), and <code>cohera.tps</code> (Stage 3, optional and also usable standalone on any per-scene/per-chart probability mosaic via a <a href="https://doi.org/10.1145/1731047.1731048" target="_blank" rel="noopener"><strong>Screened Poisson Partial Differential Equation (PDE)</strong></a> [<a href="https://doi.org/10.1145/882262.882269" target="_blank" rel="noopener">Poisson image editing</a>]).
+          <strong>COHERA</strong> separates temporal transition learning, spatial and morphological integrity, and cross-tile harmonization into three composable submodules:
         </p>
+        <ul>
+          <li><strong>Stage 1 (<code>cohera.tlmg</code>):</strong> combines a <a href="https://doi.org/10.3115/v1/D14-1179" target="_blank" rel="noopener"><strong>Bidirectional Gated Recurrent Unit (BiGRU)</strong></a> (following the <a href="https://doi.org/10.1109/78.650093" target="_blank" rel="noopener">bidirectional recurrent architecture</a>), <a href="https://doi.org/10.48550/arXiv.1706.03762" target="_blank" rel="noopener"><strong>Multi-Head Self-Attention</strong></a>, and a biome-conditioned <a href="https://repository.upenn.edu/items/c9aea099-b5c8-4fdd-901c-15b6f889e4a7" target="_blank" rel="noopener"><strong>Conditional Random Field (CRF)</strong></a>.</li>
+          <li><strong>Stage 2 (<code>cohera.guards</code>):</strong> applies a bilateral <a href="https://doi.org/10.1109/TPAMI.1984.4767596" target="_blank" rel="noopener"><strong>Potts Markov Random Field (MRF)</strong></a>, temporal linear valley protection, surgical road filtering, and symmetric temporal oscillation guards.</li>
+          <li><strong>Stage 3 (<code>cohera.tps</code>, optional and standalone):</strong> harmonizes cross-tile probability mosaics via a <a href="https://doi.org/10.1145/1731047.1731048" target="_blank" rel="noopener"><strong>Screened Poisson Partial Differential Equation (PDE)</strong></a> (building on <a href="https://doi.org/10.1145/882262.882269" target="_blank" rel="noopener">Poisson image editing</a>).</li>
+        </ul>
 
         <figure>
           <img src="figures/nb_02_tlmg_tps_3stage_architecture.jpg" alt="3-stage architecture overview of COHERA (TLMG + Guards + TPS)" loading="lazy" />
@@ -450,28 +456,28 @@
 flowchart TD
     subgraph IN["Annual Inputs (0–100 Probability Scale)"]
         direction LR
-        A["Raw Random Forest\nAnnual Probabilities"]
-        B["Clear-Sky Observation Count\n(24-mo useful footprint · Landsat)"]
-        C["IBGE Biome &amp;\nRegional Threshold"]
-        D["85k Validation Samples\n&amp; Ecological Priors"]
+        A["Raw Random Forest<br/>Annual Probabilities"]
+        B["Clear-Sky Observation Count<br/>(24-mo useful footprint · Landsat)"]
+        C["IBGE Biome &amp;<br/>Regional Threshold"]
+        D["85k Validation Samples<br/>&amp; Ecological Priors"]
     end
 
     subgraph E1["Stage 1 — cohera.tlmg: Biome-Conditioned Temporal Memory"]
         direction LR
-        E1a["Center-Contrast Encoder\nContrast3x3 (30m) or DualRing5x5 (10m)"] --> E1b["Observation Reliability Gate\n(clear obs + sensor regime)"] --> E1c["2-Layer BiGRU\n+ Multi-Head Self-Attention"] --> E1d["Biome Linear-Chain CRF\n(Marginal Posterior 0–100)"]
+        E1a["Center-Contrast Encoder<br/>3×3 (30 m) or Dual-Ring 5×5 (10 m)"] --> E1b["Observation Reliability Gate<br/>(clear obs + sensor regime)"] --> E1c["2-Layer BiGRU<br/>+ Multi-Head Self-Attention"] --> E1d["Biome Linear-Chain CRF<br/>(Marginal Posterior 0–100)"]
     end
 
     subgraph E2["Stage 2 — cohera.guards: Spatial, Morphological &amp; Temporal Guards"]
         direction LR
-        E2a["Bilateral Potts-MRF\n(edge-guided)"] --> E2b["Center Veto (<0.35)\n+ Frangi Vesselness + Top-Hat"] --> E2c["Guarded Sieve + Filament v2 (10m)\n+ Symmetric Zero-Osc &amp; 60/40 Edges"]
+        E2a["Bilateral Potts-MRF<br/>(edge-guided)"] --> E2b["Center Veto (&lt; 0.35)<br/>+ Frangi Vesselness + Top-Hat"] --> E2c["Guarded Sieve + Filament v2 (10 m)<br/>+ Symmetric Zero-Osc &amp; 60/40 Edges"]
     end
 
     subgraph E3["Stage 3 (Optional / Standalone) — cohera.tps: Tile Probability Seam"]
         direction LR
-        E3a["Median Log-Odds at Tile Borders\n+ Step-vs-Slope + Same-Class Guard"] --> E3b["2-Pass Screened Poisson PDE\n(L ≈ 20–22 km · Zero Blurring)"] --> E3c["Monotonic MRF-Safe\nHigh-Res Projection"]
+        E3a["Median Log-Odds at Tile Borders<br/>+ Step-vs-Slope + Same-Class Guard"] --> E3b["2-Pass Screened Poisson PDE<br/>(L ≈ 20–22 km · Zero Blurring)"] --> E3c["Monotonic MRF-Safe<br/>High-Res Projection"]
     end
 
-    OUT["Versioned Annual Land-Cover Products\nBinary Maps (2-4-8 Pyramids) + Calibrated Probabilities (0–100)"]
+    OUT["Versioned Annual Land-Cover Products<br/>Binary Maps (2-4-8 Pyramids) + Calibrated Probabilities (0–100)"]
 
     IN --> E1 --> E2 --> E3 --> OUT
           </div>
@@ -482,7 +488,7 @@ flowchart TD
       <section id="stage1">
         <h2>4. Stage 1 — <code>cohera.tlmg</code>: Deep Sequence Learning + Biome Linear-Chain CRF</h2>
         <p>
-          Stage 1 (<code>cohera.tlmg</code>: <code>TLMG_L30_BiGRU_CRF</code> and <code>TLMG_S2_BiGRU_CRF</code>) models each pixel's full multi-year trajectory as a residual refinement over raw Random Forest log-odds. Raw geographic coordinates <code>(lon, lat)</code> are deliberately excluded to prevent geographic sample-density memorization.
+          Stage 1 (<code>cohera.tlmg</code>, with dedicated Landsat 30 m and Sentinel-2 10 m sequence architectures) models each pixel's full multi-year trajectory as a residual refinement over raw Random Forest log-odds. Raw geographic coordinates (longitude and latitude) are deliberately excluded to prevent geographic sample-density memorization.
         </p>
 
         <h3 id="encoder">4.1. Explicit Center-Contrast Spatial Encoder</h3>
@@ -490,18 +496,18 @@ flowchart TD
           Rather than applying wide spatial convolutions that dilate pasture across rivers and roads, the encoder separates the center pixel $c_t$ from surrounding context rings and projects the contrast vector through a <a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener"><strong>Multilayer Perceptron (MLP)</strong></a>:
         </p>
         <div class="math-box">
-          <div class="eq-label">Landsat 30 m — Contrast3x3SpatialEncoder (90 × 90 m)</div>
+          <div class="eq-label">Landsat 30 m — Center-Contrast 3×3 Spatial Encoder (90 × 90 m window)</div>
           $$\mathbf{z}^{\text{L30}}_t = \mathrm{MLP}\Big(\big[\,p^{\text{raw}}_{t,\text{center}},\;\bar{p}_{3\times 3},\;p^{\text{raw}}_{t,\text{center}} - \bar{p}_{3\times 3},\;\min_{3\times 3} p,\;\max_{3\times 3} p,\;\sigma_{3\times 3}(p),\;\text{valid}_t\,\big]\Big)$$
         </div>
         <div class="math-box">
-          <div class="eq-label">Sentinel-2 10 m — DualRing5x5SpatialEncoder (Inner 30 m Ring + Outer 50 m Ring)</div>
+          <div class="eq-label">Sentinel-2 10 m — Dual-Ring 5×5 Spatial Encoder (30 m inner ring + 50 m outer ring)</div>
           $$\mathbf{z}^{\text{S2}}_t = \mathrm{MLP}\Big(\big[\,c_t,\;\bar{r}_1,\;c_t - \bar{r}_1,\;\sigma(r_1),\;\bar{r}_2,\;c_t - \bar{r}_2,\;\bar{r}_1 - \bar{r}_2,\;\min_{5\times 5},\;\max_{5\times 5}\,\big]\Big)$$
         </div>
         <p>
           The explicit contrast channel $(c_t - \bar{r}_1)$ teaches the network to recognize dark linear valleys (streams, riparian corridors, roads) even when flanked on both sides by high-probability pasture pixels.
         </p>
 
-        <h3 id="cloud-gate">4.2. Observation Reliability Gate (<code>ObservationReliabilityGate</code>)</h3>
+        <h3 id="cloud-gate">4.2. Observation Reliability Gate</h3>
         <p>
           For the 42-year Landsat 30 m series, each year $t$ supplies the 24-month useful-scene clear-pixel count ($n_{\text{obs},t}$) and sensor regime (Landsat 5, 7, 8/9). A learned sigmoid gate dynamically scales raw-probability trust:
         </p>
@@ -516,18 +522,18 @@ flowchart TD
 
         <h3 id="biome-crf">4.3. BiGRU + Self-Attention + Biome-Conditioned Linear-Chain CRF</h3>
         <p>
-          The encoded sequence $\{\mathbf{h}_t\}_{t=1}^T$ passes through a <strong>2-layer BiGRU</strong> (scanning simultaneously forward and backward across all $T$ years) followed by temporal <strong>Multi-Head Self-Attention</strong> to capture long-range trajectories. The neural head predicts residual emission potentials $\Delta\psi_t(y_t)$ anchored to $\tilde{\ell}_t$ and the regional threshold <code>adj_thr</code>.
+          The encoded sequence $\{\mathbf{h}_t\}_{t=1}^T$ passes through a <strong>2-layer BiGRU</strong> (scanning simultaneously forward and backward across all $T$ years) followed by temporal <strong>Multi-Head Self-Attention</strong> to capture long-range trajectories. The neural head predicts residual emission potentials $\Delta\psi_t(y_t)$ anchored to $\tilde{\ell}_t$ and the regional probability threshold.
         </p>
         <p>
           The joint probability of a binary trajectory $\mathbf{y} = (y_1, \dots, y_T) \in \{0,1\}^T$ conditioned on biome $b \in \{1..6\}$ is governed by a <strong>Linear-Chain Conditional Random Field (CRF)</strong>:
         </p>
         <div class="math-box">
-          <div class="eq-label">Joint Energy and Exact Forward-Backward Marginals (BiomeLinearChainCRF)</div>
+          <div class="eq-label">Joint Energy and Exact Forward–Backward Marginals (Biome-Conditioned Linear-Chain CRF)</div>
           $$P(\mathbf{y} \mid \mathbf{x}, b) = \frac{1}{Z(\mathbf{x}, b)} \exp\!\left(\sum_{t=1}^{T} \psi_t(y_t \mid \mathbf{x}) + \sum_{t=2}^{T} A_b(y_{t-1}, y_t)\right)$$
           $$A_b = A^{\text{prior}}_b + \Delta A_b,\qquad \hat{p}^{\text{TLMG}}_t = P(y_t = 1 \mid \mathbf{x}, b) = \frac{\alpha_t(1)\,\beta_t(1)}{Z(\mathbf{x}, b)}$$
         </div>
         <p>
-          Each biome transition matrix $A_b \in \mathbb{R}^{2\times 2}$ is anchored to ecological priors (<em>Empirical Bayes</em>) with $L_2$ regularization against overfitting sparse biomes. Inference uses exact <strong>marginal posterior decoding</strong> (log-space Forward-Backward), exported as calibrated probabilities (0–100) ready for integration with deforestation alerts (MapBiomas Alerta) and Stage 3 (<code>cohera.tps</code>).
+          Each biome transition matrix $A_b \in \mathbb{R}^{2\times 2}$ is anchored to ecological priors (<em>Empirical Bayes</em>) with $L_2$ regularization against overfitting sparse biomes. Inference uses exact <strong>marginal posterior decoding</strong> (log-space Forward–Backward), exported as calibrated probabilities (0–100) ready for integration with deforestation alerts (MapBiomas Alerta) and Stage 3 (<code>cohera.tps</code>).
         </p>
       </section>
 
@@ -540,7 +546,7 @@ flowchart TD
 
         <h3 id="mrf">5.1. Edge-Aware Bilateral Potts-MRF on Graphics Processing Unit (GPU)</h3>
         <p>
-          Salt-and-pepper noise inside homogeneous pasture blocks is removed via $K$ mean-field iterations of a 2D Potts Markov Random Field whose 8-neighbor coupling weights decay exponentially across real edges in the temporal guide field $G$ (<code>raw_tmed5</code> at 30 m; <code>raw_tmed3</code> at 10 m):
+          Salt-and-pepper noise inside homogeneous pasture blocks is removed via $K$ mean-field iterations of a 2D Potts Markov Random Field whose 8-neighbor coupling weights decay exponentially across real edges in the temporal probability guide field $G$ (5-year temporal median at 30 m; 3-year temporal median at 10 m):
         </p>
         <div class="math-box">
           <div class="eq-label">Bilateral Potts-MRF Mean-Field Update</div>
@@ -583,7 +589,7 @@ flowchart TD
           At <strong>10 m</strong> resolution, internal farm tracks (<em>carreadores</em>), lateritic verges, and center-pivot borders appear as slender filaments (10–30 m wide) frequently misclassified as pasture by pixelwise RF. Naive morphological opening (<em>Thin-Ribbon v1</em>) clipped legitimate pasture corners and hillside paddocks (<code>F1 -3.12 pp</code> in a 6-landscape stress test).
         </p>
         <p>
-          Inverting the decision logic yielded <strong>Surgical Filament-Only v2-Balanced</strong> (<code>surgical_filament_road_filter_v2</code>): <strong>100% of pasture blocks and corners are kept intact</strong>, removing only slender detached filaments passing <strong>five simultaneous geometric and radiometric gates</strong>:
+          Inverting the decision logic yielded <strong>Surgical Filament-Only v2-Balanced</strong>: <strong>100% of pasture blocks and corners are kept intact</strong>, removing only slender detached filaments passing <strong>five simultaneous geometric and radiometric gates</strong>:
         </p>
         <div class="math-box">
           <div class="eq-label">Exact Disk Reconstruction &amp; 5 Surgical Gates (Filament v2-Balanced)</div>
@@ -596,7 +602,7 @@ flowchart TD
           \end{cases}$$
         </div>
         <p>
-          <strong>21× Exact-Disk Production Optimization:</strong> replacing dual SciPy Euclidean distance transforms with the exact discrete disk identity in the <strong>Open Source Computer Vision Library (OpenCV)</strong> ($dx^2+dy^2 < 6.25$ for `5×5` erosion; $dx^2+dy^2 \le 9.0$ for `7×7` dilation) plus vectorized connected-component statistics delivers <strong>21.6× Central Processing Unit (CPU) speedup</strong> with <strong><code>0</code> pixel discrepancy across 17.3M pixels</strong> (bit-for-bit identical, with automatic SciPy fallback). Across all 6 Sentinel-2 Cerrado years (2020–2025, 176 charts), Filament v2 stripped <strong><code>559.96M</code> road/pivot-ring pixels</strong> with only <code>0.04%</code> touch in dense cattle regions while lifting <code>85k</code> User's Accuracy (<code>+0.42 pp</code>).
+          <strong>21× Exact-Disk Production Optimization:</strong> replacing dual SciPy Euclidean distance transforms with the exact discrete disk identity in the <strong>Open Source Computer Vision Library (OpenCV)</strong> ($dx^2+dy^2 < 6.25$ for <code>5×5</code> erosion; $dx^2+dy^2 \le 9.0$ for <code>7×7</code> dilation) plus vectorized connected-component statistics delivers <strong>21.6× Central Processing Unit (CPU) speedup</strong> with <strong><code>0</code> pixel discrepancy across 17.3M pixels</strong> (bit-for-bit identical, with automatic SciPy fallback). Across all 6 Sentinel-2 Cerrado years (2020–2025, 176 charts), Filament v2 stripped <strong><code>559.96M</code> road/pivot-ring pixels</strong> with only <code>0.04%</code> touch in dense cattle regions while lifting <code>85k</code> User's Accuracy (<code>+0.42 pp</code>).
         </p>
 
         <figure>
@@ -606,7 +612,7 @@ flowchart TD
 
         <h3 id="zero-osc">5.4. Symmetric Temporal Oscillation Suppression &amp; <code>60% / 40%</code> Boundary Guards</h3>
         <p>
-          Backed by an empirical noise-to-signal audit across all <strong>3.40 million observed point-years</strong> of the 85k LAPIG reference dataset (1985–2024), COHERA applies symmetric directional trajectory rules plus raw-probability boundary guards (<code>enforce_zero_oscillations</code>), converging iteratively to exact zero spurious flickers while preserving persistent rivers, APPs, and roads:
+          Backed by an empirical noise-to-signal audit across all <strong>3.40 million observed point-years</strong> of the 85k LAPIG reference dataset (1985–2024), COHERA applies symmetric directional trajectory rules plus raw-probability boundary guards, converging iteratively to exact zero spurious flickers while preserving persistent rivers, APPs, and roads:
         </p>
         <div class="table-wrap">
           <table>
@@ -677,7 +683,7 @@ flowchart TD
                 </td>
                 <td>First-year spike or final-year new pasture</td>
                 <td class="num"><strong>18.7× / 8.3×</strong></td>
-                <td><strong>Edge guard (`50% + 10 pp`):</strong> kept only if raw single-year prob $\ge 60\%$</td>
+                <td><strong>Edge guard (<code>50% + 10 pp</code>):</strong> kept only if raw single-year probability $\ge 60\%$</td>
               </tr>
               <tr>
                 <td>
@@ -685,7 +691,7 @@ flowchart TD
                 </td>
                 <td>Final-year pasture exit / conversion</td>
                 <td class="num"><strong>10.5×</strong></td>
-                <td><strong>Edge guard (`50% − 10 pp`):</strong> kept only if raw single-year prob $\le 40\%$</td>
+                <td><strong>Edge guard (<code>50% − 10 pp</code>):</strong> kept only if raw single-year probability $\le 40\%$</td>
               </tr>
             </tbody>
           </table>
@@ -715,7 +721,7 @@ flowchart TD
 
         <h3 id="tps-pde">6.2. Exact Boundary-Condition Screened Poisson Partial Differential Equation (PDE)</h3>
         <p>
-          Let $u(x,y) = \mathrm{median}(\mathrm{logit}(P))$ denote the coarse-grid log-odds field (`960 m`) and $T(x,y)$ the scene/chart ID. Along every border edge $e = (p, q)$ where $T(p) \neq T(q)$, we estimate the artificial step $\Delta_e$ from parallel boundary strips and solve for a smooth continuous offset field $\delta(x,y)$ via a sparse <strong>Screened Poisson PDE</strong> (direct solver <code>scipy.sparse.linalg.spsolve</code>, solving all of Brazil in &lt; 2 s):
+          Let $u(x,y) = \mathrm{median}(\mathrm{logit}(P))$ denote the coarse-grid log-odds field (<code>960 m</code>) and $T(x,y)$ the scene/chart identifier. Along every border edge $e = (p, q)$ where $T(p) \neq T(q)$, we estimate the artificial step $\Delta_e$ from parallel boundary strips and solve for a smooth continuous offset field $\delta(x,y)$ via a sparse <strong>Screened Poisson PDE</strong> (direct sparse linear solver in SciPy, solving all of Brazil in &lt; 2 s):
         </p>
         <div class="math-box">
           <div class="eq-label">Variational Formulation &amp; Screened Poisson PDE (TPS)</div>
@@ -728,7 +734,7 @@ flowchart TD
         <h3 id="tps-guards">6.3. TPS Protection Guards</h3>
         <ul>
           <li><strong><em>Step-vs-Slope</em> Natural-Gradient Guard:</strong> compares the step directly on the border against the natural landscape slope 2–3 km inside each scene, automatically attenuating corrections across true ecological ecotones or escarpments.</li>
-          <li><strong>Same-Class Border Guard (<code>max_sameclass_dp = 45 pp</code>, Sentinel-2 10 m):</strong> restricts border jump estimation to same-class pixel pairs ($|p_A - p_B| < 45\text{ pp}$), isolating subtle real calibration seams (<code>Δp = 6–14 pp</code>) without contamination from real field boundaries between different land-cover classes.</li>
+          <li><strong>Same-Class Border Guard (45 pp maximum probability gap, Sentinel-2 10 m):</strong> restricts border jump estimation to same-class pixel pairs ($|p_A - p_B| < 45\text{ pp}$), isolating subtle real calibration seams (<code>Δp = 6–14 pp</code>) without contamination from real field boundaries between different land-cover classes.</li>
           <li><strong>Soft Trigger ($\tau = 0.25$ log-odds) &amp; Temporal Smoothing <code>[0.2, 0.6, 0.2]</code>:</strong> well-aligned borders receive zero modification, and $\delta_t$ is gently smoothed across adjacent years.</li>
           <li><strong>Monotonic MRF-Safe Projection:</strong> high-resolution log-odds updates strictly preserve all Stage 2 linear and center-pixel vetoes.</li>
         </ul>
@@ -771,12 +777,12 @@ flowchart TD
             <tbody>
               <tr><td><strong>Sensor / Resolution / Horizon</strong></td><td>Landsat 5/7/8/9 · 30 m · 42 years (1984–2025)</td><td>Sentinel-2 · 10 m · 6 years (2020–2025)</td></tr>
               <tr><td><strong>Audited Grid / Extent</strong></td><td>Full Brazil · 381 WRS-2 scenes (<code>145,446 × 144,761</code>)</td><td>176 IBGE 1:250k charts × Cerrado (<code>233,772 × 256,036</code>)</td></tr>
-              <tr><td><strong>Stage 1 Spatial Encoder</strong></td><td><code>Contrast3x3</code> (90×90 m) + 24-mo useful <code>n_obs</code></td><td><code>DualRing5x5</code> (30 m inner + 50 m outer ring)</td></tr>
-              <tr><td><strong>Temporal Guide &amp; Thresholds</strong></td><td><code>raw_tmed5</code> · veto <code>&lt; 0.35</code> · cut <code>0.60</code></td><td><code>raw_tmed3</code> · veto <code>&lt; 0.35</code> · cut <code>0.60</code></td></tr>
+              <tr><td><strong>Stage 1 Spatial Encoder</strong></td><td>Center-Contrast 3×3 (90 × 90 m) + 24-month useful clear observations</td><td>Dual-Ring 5×5 (30 m inner + 50 m outer ring)</td></tr>
+              <tr><td><strong>Temporal Guide &amp; Thresholds</strong></td><td>5-year temporal median · veto &lt; 0.35 · threshold 0.60</td><td>3-year temporal median · veto &lt; 0.35 · threshold 0.60</td></tr>
               <tr><td><strong>Bilateral Potts-MRF (GPU)</strong></td><td>2 iterations, $\beta = 0.75$, $\sigma = 0.18$</td><td>3 iterations, $\beta = 0.75$, $\sigma = 0.16$</td></tr>
-              <tr><td><strong>Temporal Linear Valley Guard</strong></td><td>Frangi $\sigma=(0.7,\,1.2,\,2.0)$, Closing <code>7×7</code>, persist. 3 yrs</td><td>Frangi $\sigma=(0.8,\,1.5,\,2.8)$, Closing <code>9×9</code>, persist. 2 yrs</td></tr>
-              <tr><td><strong>Guarded 8-Connected Sieve</strong></td><td>Remove/fill <code>&lt; 6 px</code> (~0.54 ha)</td><td>Remove <code>&lt; 50 px</code> (0.50 ha) · fill <code>&lt; 20 px</code> (0.20 ha)</td></tr>
-              <tr><td><strong>Anti-Road Filter (Filament v2)</strong></td><td>Disabled by default</td><td><strong>Enabled</strong> (<code>r_core=2.5 px</code>, <code>span≥120 m</code>, <code>iso≥5.5</code>, <code>raw&lt;0.80</code>)</td></tr>
+              <tr><td><strong>Temporal Linear Valley Guard</strong></td><td>Frangi $\sigma=(0.7,\,1.2,\,2.0)$, Closing <code>7×7</code>, persistence 3 yrs</td><td>Frangi $\sigma=(0.8,\,1.5,\,2.8)$, Closing <code>9×9</code>, persistence 2 yrs</td></tr>
+              <tr><td><strong>Guarded 8-Connected Sieve</strong></td><td>Remove/fill &lt; 6 px (~0.54 ha)</td><td>Remove &lt; 50 px (0.50 ha) · fill &lt; 20 px (0.20 ha)</td></tr>
+              <tr><td><strong>Anti-Road Filter (Filament v2)</strong></td><td>Disabled by default</td><td><strong>Enabled</strong> (core radius 2.5 px, span ≥ 120 m, isoperimetric ratio ≥ 5.5, median raw prob. &lt; 0.80)</td></tr>
               <tr><td><strong>Temporal Rules &amp; Edge Guards</strong></td><td>Symmetric 1–2 yr + 3-yr pasture gap fill + <code>60/40%</code> edges</td><td>Symmetric 1–2 yr + <code>60/40%</code> boundary-year guards</td></tr>
               <tr><td><strong>Stage 3 (<code>cohera.tps</code>)</strong></td><td>WRS-2 grid (727 borders), $L = 22\text{ km}$, <code>2×</code></td><td>176 IBGE charts, $L = 20\text{ km}$ + same-class guard <code>&lt; 45 pp</code></td></tr>
             </tbody>
@@ -927,10 +933,10 @@ flowchart TD
           Alongside local morphological post-processing (<code>Filament v2</code>), we ran a controlled A/B/C/D Google Earth Engine (GEE) Random Forest (RF) benchmark (IBGE chart <code>SD-22-Y-D</code>, 602 OOS training points + 386 road candidates, <strong>without heavy spatial focal kernels</strong>) to diagnose why farm roads enter 10 m pasture maps and how to address them upstream:
         </p>
         <ul>
-          <li><strong>Spectral Overlap (Bare Road vs. Degraded Pasture):</strong> compacted lateritic dirt roads (<code>NDVI_p50 = 0.281</code>, <strong>Bare Soil Index (BSI)</strong> <code>BSI_p90 = 0.200</code>) heavily overlap degraded pastures (<code>NDVI_p50 = 0.396, BSI_p90 = 0.182</code>) under pixelwise classification.</li>
-          <li><strong>Spatialized Outlier Filtering on Road Vectors:</strong> applying a spectral anti-pasture guard + local <code>BSI</code> peak snapping + spatialized <strong>Median Absolute Deviation (MAD)</strong> (<code>MAD ≤ 2.5</code>) outlier filter beat unfiltered road vectors by <strong><code>+0.66 pp</code> F1 and <code>+1.54 pp</code> PA</strong>, neutralizing misregistered IBGE/OSM road geometries.</li>
+          <li><strong>Spectral Overlap (Bare Road vs. Degraded Pasture):</strong> compacted lateritic dirt roads (median NDVI = <code>0.281</code>, 90th-percentile <strong>Bare Soil Index (BSI)</strong> = <code>0.200</code>) heavily overlap degraded pastures (median NDVI = <code>0.396</code>, 90th-percentile BSI = <code>0.182</code>) under pixelwise classification.</li>
+          <li><strong>Spatialized Outlier Filtering on Road Vectors:</strong> applying a spectral anti-pasture guard + local BSI peak snapping + spatialized <strong>Median Absolute Deviation (MAD)</strong> (<code>MAD ≤ 2.5</code>) outlier filter beat unfiltered road vectors by <strong><code>+0.66 pp</code> F1 and <code>+1.54 pp</code> PA</strong>, neutralizing misregistered IBGE/OSM road geometries.</li>
           <li><strong>Optimal Negative Dose in RF Training:</strong> inject <strong><code>3%–5%</code></strong> road hard-negatives (doses &gt; 10% erode degraded-pasture recall).</li>
-          <li><strong>Recommended Upstream GEE Script Fixes:</strong> remove raw <code>getLatLong</code> features (causes single-pixel memorization), raise <code>minLeafPopulation</code> from <code>1 → 5</code>, fix <strong>Soil-Adjusted Total Vegetation Index (SATVI)</strong> <code>0..1</code> reflectance scaling, and add lightweight bare-soil/built-up indices (<code>BSI</code>, <strong>Normalized Difference Built-up Index (NDBI)</strong>, <code>ndvi_all_p10</code>).</li>
+          <li><strong>Recommended Upstream GEE Script Fixes:</strong> remove raw latitude/longitude coordinate inputs (which cause single-pixel memorization), raise minimum leaf population from <code>1 → 5</code>, fix <strong>Soil-Adjusted Total Vegetation Index (SATVI)</strong> <code>0–1</code> reflectance scaling, and add lightweight bare-soil and built-up indices (BSI, <strong>Normalized Difference Built-up Index (NDBI)</strong>, and 10th-percentile annual NDVI).</li>
         </ul>
 
         <figure>
