@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TLMG Filter + TPS — Metodologia Completa | MapBiomas Pastagens</title>
-  <meta name="description" content="Documentação científica e metodologia completa do Transition Learning Multidimensional Gap Filter (TLMG) e do Tile Probability Seam (TPS) para séries temporais Landsat 30 m e Sentinel-2 10 m." />
+  <title>COHERA — Metodologia Completa (TLMG + Guardas + TPS) | MapBiomas</title>
+  <meta name="description" content="Documentação científica e metodologia completa da arquitetura COHERA (Contextual Harmonization & Ecological Regularization Architecture): TLMG, Guardas Espaço-Temporais e TPS para Landsat 30 m e Sentinel-2 10 m." />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -299,13 +299,13 @@
   <!-- Top Bar -->
   <header class="topbar">
     <a class="brand" href="#topo">
-      <span>🛰️ TLMG Filter + TPS</span>
-      <span class="brand-badge">v1.0.1</span>
+      <span>🛰️ COHERA</span>
+      <span class="brand-badge">v1.1.0</span>
     </a>
     <div class="topbar-actions">
       <button class="btn menu-toggle" id="menuBtn" aria-label="Abrir navegação">☰ Índice</button>
       <button class="btn" id="themeBtn" aria-label="Alternar tema">🌙 Tema</button>
-      <a class="btn btn-primary" href="https://github.com/vieiramesquita/TLMG_filter" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn btn-primary" href="https://github.com/vieiramesquita/COHERA" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
   </header>
 
@@ -318,18 +318,18 @@
       <a class="toc-link" href="#arquitetura">3. Arquitetura em 3 Etapas</a>
 
       <h4>Metodologia Matemática</h4>
-      <a class="toc-link" href="#etapa1">4. Etapa 1 — TLMG (BiGRU + CRF)</a>
+      <a class="toc-link" href="#etapa1">4. Etapa 1 — cohera.tlmg</a>
       <a class="toc-link toc-sub" href="#codificador">Codificador Espacial (3×3 / DualRing)</a>
       <a class="toc-link toc-sub" href="#portao-nuvens">Portão de Confiabilidade (n_obs)</a>
       <a class="toc-link toc-sub" href="#crf-bioma">Linear-Chain CRF por Bioma</a>
 
-      <a class="toc-link" href="#etapa2">5. Etapa 2 — Guardas Espaço-Temporais</a>
+      <a class="toc-link" href="#etapa2">5. Etapa 2 — cohera.guards</a>
       <a class="toc-link toc-sub" href="#mrf">Potts-MRF Bilateral</a>
       <a class="toc-link toc-sub" href="#frangi">Frangi Vesselness + Top-Hat</a>
       <a class="toc-link toc-sub" href="#filamento-v2">Filamento v2 Anti-Estradas (10 m)</a>
       <a class="toc-link toc-sub" href="#zero-osc">Zero Oscilações Temporais</a>
 
-      <a class="toc-link" href="#etapa3">6. Etapa 3 — TPS (Screened Poisson)</a>
+      <a class="toc-link" href="#etapa3">6. Etapa 3 — cohera.tps</a>
       <a class="toc-link toc-sub" href="#tps-jensen">Mediana Log-Odds vs. Jensen</a>
       <a class="toc-link toc-sub" href="#tps-edp">EDP Screened Poisson 2×</a>
       <a class="toc-link toc-sub" href="#tps-guardas">Step-vs-Slope &amp; Mesmo-Uso</a>
@@ -346,10 +346,10 @@
     <main class="main" id="topo">
       <!-- Hero -->
       <div class="hero">
-        <span class="hero-eyebrow">Metodologia Científica Completa · Landsat 30 m &amp; Sentinel-2 10 m</span>
-        <h1>Transition Learning Multidimensional Gap Filter (TLMG) + Tile Probability Seam (TPS)</h1>
+        <span class="hero-eyebrow">COHERA · Metodologia Científica Completa · Landsat 30 m &amp; Sentinel-2 10 m</span>
+        <h1>COHERA — Contextual Harmonization &amp; Ecological Regularization Architecture</h1>
         <p>
-          Framework híbrido espaço-temporal de pós-processamento probabilístico para séries multianuais de cobertura e uso da terra em larga escala, projetado para superar o filtro multidimensional de mediana (<code>5×3×3</code>): aprende transições ecológicas reais por bioma, preserva rios estreitos, APPs e rodovias exclusivamente a partir dos sinais do satélite, elimina <strong>100% das oscilações temporais espúrias</strong> e remove costuras entre cenas/cartas orbitais via <em>Screened Poisson</em>.
+          Framework híbrido modular em 3 etapas (<code>cohera.tlmg</code> + <code>cohera.guards</code> + <code>cohera.tps</code>) para pós-processamento probabilístico e harmonização de séries multianuais de cobertura e uso da terra, projetado para superar o filtro multidimensional de mediana (<code>5×3×3</code>): aprende transições ecológicas reais por bioma, preserva rios estreitos, APPs e rodovias exclusivamente a partir dos sinais do satélite, elimina <strong>100% das oscilações temporais espúrias</strong> e remove costuras entre cenas/cartas orbitais via <em>Screened Poisson</em>.
         </p>
         <div class="kpi-grid">
           <div class="kpi">
@@ -425,7 +425,7 @@
       <section id="arquitetura">
         <h2>3. Visão Geral da Arquitetura em 3 Etapas</h2>
         <p>
-          O sistema separa responsabilidades em três estágios modulares e complementares. O submódulo <strong>TPS (<em>Tile Probability Seam</em>)</strong> opera como <strong>Etapa 3 opcional</strong> do <code>TLMG_filter</code> e também como biblioteca <em>standalone</em> aplicável a qualquer mosaico probabilístico cena-a-cena.
+          O <strong>COHERA</strong> separa responsabilidades em três submódulos complementares: <code>cohera.tlmg</code> (Etapa 1), <code>cohera.guards</code> (Etapa 2) e <code>cohera.tps</code> (Etapa 3 opcional e também biblioteca <em>standalone</em> aplicável a qualquer mosaico probabilístico cena-a-cena).
         </p>
 
         <figure>
@@ -470,7 +470,7 @@ flowchart TD
       <section id="etapa1">
         <h2>4. Etapa 1 — TLMG: Aprendizado Profundo + Linear-Chain CRF por Bioma</h2>
         <p>
-          A Etapa 1 (implementada em <code>tlmg_filter/models.py</code> como <code>TLMG_L30_BiGRU_CRF</code> e <code>TLMG_S2_BiGRU_CRF</code>) modela a probabilidade posterior da série completa de cada pixel como uma correção residual sobre o log-odds bruto do <em>Random Forest</em>, sem nunca receber coordenadas geográficas <code>(lon, lat)</code> cruas (prevenindo memorização espacial).
+          A Etapa 1 (implementada em <code>cohera/tlmg.py</code> como <code>TLMG_L30_BiGRU_CRF</code> e <code>TLMG_S2_BiGRU_CRF</code>) modela a probabilidade posterior da série completa de cada pixel como uma correção residual sobre o log-odds bruto do <em>Random Forest</em>, sem nunca receber coordenadas geográficas <code>(lon, lat)</code> cruas (prevenindo memorização espacial).
         </p>
 
         <h3 id="codificador">4.1. Codificador Espacial com Contraste Central Explícito</h3>
@@ -523,7 +523,7 @@ flowchart TD
       <section id="etapa2">
         <h2>5. Etapa 2 — Guardas Espaço-Temporais &amp; Filtro Anti-Estradas</h2>
         <p>
-          Para eliminar ruído espacial remanescente sem violar limites de lavouras, matas ciliares ou rodovias, a Etapa 2 combina quatro mecanismos baseados exclusivamente na própria série temporal de satélite (<code>tlmg_filter/postproc.py</code>). Bases vetoriais externas estáticas sem referência temporal (como o <em>OpenStreetMap</em> — OSM) <strong>não foram utilizadas</strong> na produção, justamente para evitar viés temporal retroativo em fronteiras agrícolas e áreas não consolidadas.
+          Para eliminar ruído espacial remanescente sem violar limites de lavouras, matas ciliares ou rodovias, a Etapa 2 combina quatro mecanismos baseados exclusivamente na própria série temporal de satélite (<code>cohera/guards.py</code>). Bases vetoriais externas estáticas sem referência temporal (como o <em>OpenStreetMap</em> — OSM) <strong>não foram utilizadas</strong> na produção, justamente para evitar viés temporal retroativo em fronteiras agrícolas e áreas não consolidadas.
         </p>
 
         <h3 id="mrf">5.1. Potts-MRF Bilateral Guiado por Bordas (GPU)</h3>
@@ -609,7 +609,7 @@ flowchart TD
       <section id="etapa3">
         <h2>6. Etapa 3 (Opcional &amp; <em>Standalone</em>) — <code>TPS</code>: <em>Tile Probability Seam</em></h2>
         <p>
-          Mesmo quando modelos <em>Random Forest</em> de cenas vizinhas compartilham 70%–80% das amostras de treinamento, diferenças de calendário de nuvens, fenologia de mosaico e calibração local produzem degraus retilíneos visíveis nas divisas da grade WRS-2 (Landsat) ou das 176 cartas IBGE 1:250k (Sentinel-2). O submódulo <strong><code>tlmg_filter.tps</code></strong> resolve esse problema no domínio de gradientes de probabilidades sem causar qualquer borramento espacial.
+          Mesmo quando modelos <em>Random Forest</em> de cenas vizinhas compartilham 70%–80% das amostras de treinamento, diferenças de calendário de nuvens, fenologia de mosaico e calibração local produzem degraus retilíneos visíveis nas divisas da grade WRS-2 (Landsat) ou das 176 cartas IBGE 1:250k (Sentinel-2). O submódulo <strong><code>cohera.tps</code></strong> resolve esse problema no domínio de gradientes de probabilidades sem causar qualquer borramento espacial.
         </p>
 
         <h3 id="tps-jensen">6.1. Por que Pós-TLMG <code>2×</code> em Mediana de Log-Odds Vence Pré-TLMG</h3>
@@ -669,8 +669,8 @@ flowchart TD
             <thead>
               <tr>
                 <th>Componente / Hiperparâmetro</th>
-                <th><code>landsat30</code> (<code>configs/tlmg_landsat30.yaml</code>)</th>
-                <th><code>sentinel2_10m</code> (<code>configs/tlmg_s2_10m.yaml</code>)</th>
+                <th><code>landsat30</code> (<code>configs/cohera_landsat30.yaml</code>)</th>
+                <th><code>sentinel2_10m</code> (<code>configs/cohera_s2_10m.yaml</code>)</th>
               </tr>
             </thead>
             <tbody>
@@ -840,33 +840,28 @@ flowchart TD
       <!-- 10. Instalação e Uso -->
       <section id="uso">
         <h2>10. Instalação, API Python &amp; CLI</h2>
-        <pre><code>git clone https://github.com/vieiramesquita/TLMG_filter.git
-cd TLMG_filter
+        <pre><code>git clone https://github.com/vieiramesquita/COHERA.git
+cd COHERA
 pip install -e .
 
 # Listar e inspecionar presets oficiais
-tlmg-filter presets
-tlmg-filter presets --show sentinel2_10m</code></pre>
+cohera presets
+cohera presets --show sentinel2_10m</code></pre>
 
-        <pre><code>from tlmg_filter import (
-    load_preset,
-    enforce_zero_oscillations,
-    surgical_filament_road_filter_v2,
-    tps,
-)
+        <pre><code>from cohera import load_preset, guards, tps
 
 # 1. Carregar preset oficial ('landsat30' ou 'sentinel2_10m')
 cfg = load_preset("sentinel2_10m")
 
-# 2. Filtro Cirúrgico Anti-Estradas (Filamento v2, aceleração 21x OpenCV)
-clean_bin, removed_mask = surgical_filament_road_filter_v2(
+# 2. Etapa 2: Filtro Cirúrgico Anti-Estradas (Filamento v2, aceleração 21x OpenCV)
+clean_bin, removed_mask = guards.surgical_filament_road_filter_v2(
     bin_2d, raw_tmed3_f,
     r_core=2.5, max_reconstruct_dist=3.0,
     min_span_px=12, max_mean_width=3.4, min_iso=5.5, max_raw_med=0.80,
 )
 
 # 3. Garantia estrita de zero oscilações temporais (010, 101, 11011, 110011, 1100011 = 0)
-clean_series = enforce_zero_oscillations(binary_stack_tyx, axis=0)
+clean_series = guards.enforce_zero_oscillations(binary_stack_tyx, axis=0)
 
 # 4. Etapa 3 / Standalone: TPS (Tile Probability Seam) via Screened Poisson 2x
 delta_total, d_pass1, d_pass2 = tps.solve_two_pass_tps(
@@ -950,8 +945,8 @@ delta_total, d_pass1, d_pass2 = tps.solve_two_pass_tps(
       </section>
 
       <footer>
-        <span><strong>TLMG Filter + TPS</strong> (v1.0.1) · Licença MIT · Autor: <a href="https://github.com/vieiramesquita" target="_blank" rel="noopener">vieiramesquita</a></span>
-        <span><a href="GUIA_EXECUTIVO_CIENTIFICO_TLMG_TPS.md">Guia Executivo (.md)</a> · <a href="https://github.com/vieiramesquita/TLMG_filter" target="_blank" rel="noopener">Código-fonte no GitHub</a></span>
+        <span><strong>COHERA</strong> (v1.1.0 · TLMG + Guards + TPS) · Licença MIT · Autor: <a href="https://github.com/vieiramesquita" target="_blank" rel="noopener">vieiramesquita</a></span>
+        <span><a href="GUIA_EXECUTIVO_CIENTIFICO_TLMG_TPS.md">Guia Executivo (.md)</a> · <a href="https://github.com/vieiramesquita/COHERA" target="_blank" rel="noopener">Código-fonte no GitHub</a></span>
       </footer>
     </main>
   </div>

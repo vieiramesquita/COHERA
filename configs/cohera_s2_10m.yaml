@@ -1,10 +1,10 @@
 # ==============================================================================
-# TLMG-S2 + TPS-S2 Preset Configuration — Sentinel-2 10 m (2020-2025, T = 6 yrs)
+# COHERA Preset Configuration — Sentinel-2 10 m (2020-2025, T = 6 yrs)
 # ==============================================================================
 # Adapted from TLMG-L30 (Landsat 30 m, 42 yrs) for 3x finer linear resolution
 # (9x pixel density) and short-horizon 6-year Sentinel-2 pasture time series.
 
-preset_name: "TLMG-S2-10m"
+preset_name: "COHERA-S2-10m"
 sensor: "Sentinel-2"
 pixel_size_m: 10.0
 years: [2020, 2021, 2022, 2023, 2024, 2025]

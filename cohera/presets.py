@@ -1,16 +1,16 @@
-"""Preset configuration loader for TLMG Filter (Landsat 30 m & Sentinel-2 10 m)."""
+"""Preset configuration loader for COHERA (Landsat 30 m & Sentinel-2 10 m)."""
 import os
 import yaml
 
 _CONFIG_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "configs"))
 
 _PRESET_MAP = {
-    "landsat30": "tlmg_landsat30.yaml",
-    "landsat": "tlmg_landsat30.yaml",
-    "l30": "tlmg_landsat30.yaml",
-    "sentinel2_10m": "tlmg_s2_10m.yaml",
-    "sentinel2": "tlmg_s2_10m.yaml",
-    "s2": "tlmg_s2_10m.yaml",
+    "landsat30": "cohera_landsat30.yaml",
+    "landsat": "cohera_landsat30.yaml",
+    "l30": "cohera_landsat30.yaml",
+    "sentinel2_10m": "cohera_s2_10m.yaml",
+    "sentinel2": "cohera_s2_10m.yaml",
+    "s2": "cohera_s2_10m.yaml",
 }
 
 

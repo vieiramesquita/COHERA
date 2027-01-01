@@ -3,22 +3,34 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tlmg-filter"
-version = "1.0.1"
-description = "Transition Learning Multidimensional Gap Filter (TLMG) + Tile Probability Seam (TPS) harmonization for multi-year satellite land-cover classification"
+name = "cohera"
+version = "1.1.0"
+description = "COHERA — Contextual Harmonization & Ecological Regularization Architecture (TLMG + Spatial/Morphological Guards + TPS) for multi-year satellite land-cover time series"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
 authors = [
     {name = "Vinicius Vieira Mesquita", email = "vieiramesquita@gmail.com"},
 ]
-keywords = ["remote-sensing", "land-cover", "mapbiomas", "landsat", "sentinel-2", "crf", "bigru", "screened-poisson", "spatio-temporal-filter"]
+keywords = [
+    "remote-sensing",
+    "land-cover",
+    "mapbiomas",
+    "landsat",
+    "sentinel-2",
+    "conditional-random-fields",
+    "bigru",
+    "screened-poisson",
+    "spatio-temporal-filtering",
+    "cohera",
+]
 
 [project.urls]
-Homepage = "https://vieiramesquita.github.io/TLMG_filter/"
-Documentation = "https://vieiramesquita.github.io/TLMG_filter/"
-Repository = "https://github.com/vieiramesquita/TLMG_filter"
-Issues = "https://github.com/vieiramesquita/TLMG_filter/issues"
+Homepage = "https://vieiramesquita.github.io/COHERA/"
+Documentation = "https://vieiramesquita.github.io/COHERA/"
+Repository = "https://github.com/vieiramesquita/COHERA"
+Issues = "https://github.com/vieiramesquita/COHERA/issues"
+
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.11",
@@ -31,7 +43,7 @@ dependencies = [
 ]
 
 [project.scripts]
-tlmg-filter = "tlmg_filter.cli:main"
+cohera = "cohera.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["tlmg_filter*"]
+include = ["cohera*"]

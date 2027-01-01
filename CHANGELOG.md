@@ -1,6 +1,14 @@
 # Changelog
 
-All notable changes to **TLMG Filter (`tlmg-filter`)** and its companion **TPS (`Tile Probability Seam`)** submodule are documented here.
+All notable changes to **COHERA** (*Contextual Harmonization & Ecological Regularization Architecture*) — encompassing **`cohera.tlmg`**, **`cohera.guards`**, and **`cohera.tps`** — are documented here.
+
+## [1.1.0] - 2027-01-01
+
+### Changed
+- **Framework Branding & Modular Package Architecture (`COHERA`):**
+  - Renamed the umbrella framework, repository, CLI, and Python package from `tlmg-filter` to **`cohera`** (*Contextual Harmonization & Ecological Regularization Architecture*) to accurately reflect the full 3-stage spatio-temporal harmonization pipeline beyond transition learning alone.
+  - Organized submodules cleanly by stage: **`cohera.tlmg`** (Stage 1 neural BiGRU + Self-Attention + Biome CRF models), **`cohera.guards`** (Stage 2 Bilateral Potts-MRF, temporal Frangi + Black Top-Hat, guarded sieve, Surgical Filament-Only v2, and strict zero oscillations), and **`cohera.tps`** (Stage 3 / standalone *Tile Probability Seam* Screened Poisson).
+  - Updated presets (`configs/cohera_landsat30.yaml`, `configs/cohera_s2_10m.yaml`), CLI (`cohera`), quickstart (`examples/quickstart_cohera.py`), unit tests (`tests/test_cohera.py`), `CITATION.cff`, and GitHub Pages site (`https://vieiramesquita.github.io/COHERA/`).
 
 ## [1.0.1] - 2027-01-01
 

@@ -1,18 +1,18 @@
-"""Self-contained quickstart demonstrating TLMG Filter + TPS on synthetic data.
+"""Self-contained quickstart demonstrating COHERA (TLMG + Guards + TPS) on synthetic data.
 
 Runs anywhere (CPU or GPU, no external rasters required):
   1. Loads official YAML presets (`landsat30` and `sentinel2_10m`).
-  2. Runs a forward pass of `TLMG_S2_BiGRU_CRF` (Stage 1) on synthetic 5x5 patches.
-  3. Demonstrates `surgical_filament_road_filter_v2` removing a synthetic road filament while
-     preserving a compact pasture block (Stage 2).
+  2. Runs a forward pass of `cohera.tlmg.TLMG_S2_BiGRU_CRF` (Stage 1) on synthetic 5x5 patches.
+  3. Demonstrates `cohera.guards.surgical_filament_road_filter_v2` removing a synthetic road filament
+     while preserving a compact pasture block (Stage 2).
   4. Enforces strict zero temporal oscillations (`010`, `101`, `11011`, `110011`, `1100011 = 0`).
-  5. Demonstrates standalone `tlmg_filter.tps.solve_two_pass_tps` harmonizing a tile-border seam
+  5. Demonstrates standalone `cohera.tps.solve_two_pass_tps` harmonizing a tile-border seam
      via 2-Pass Exact-BC Screened Poisson in pixelwise median log-odds (Stage 3).
 """
 import numpy as np
 import torch
 
-from tlmg_filter import (
+from cohera import (
     TLMG_S2_BiGRU_CRF,
     enforce_zero_oscillations,
     list_presets,

@@ -1,16 +1,16 @@
-"""CLI interface for TLMG Filter + TPS (Tile Probability Seam)."""
+"""CLI interface for COHERA (Contextual Harmonization & Ecological Regularization Architecture)."""
 import argparse
 import json
 import sys
-from tlmg_filter import __version__, list_presets, load_preset
+from cohera import __version__, list_presets, load_preset
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        prog="tlmg-filter",
-        description="TLMG Filter (Transition Learning Multidimensional Gap Filter) + TPS (Tile Probability Seam)",
+        prog="cohera",
+        description="COHERA — Contextual Harmonization & Ecological Regularization Architecture (TLMG + Guards + TPS)",
     )
-    parser.add_argument("--version", action="version", version=f"tlmg-filter {__version__}")
+    parser.add_argument("--version", action="version", version=f"cohera {__version__}")
     sub = parser.add_subparsers(dest="command")
 
     p_presets = sub.add_parser("presets", help="List available sensor presets or inspect a preset YAML.")

@@ -1,4 +1,4 @@
-"""TPS — Tile Probability Seam Harmonization Module (Stage 3 of TLMG Filter, also standalone).
+"""TPS — Tile Probability Seam Harmonization Module (Stage 3 of COHERA, also standalone).
 
 Eliminates radiometric and per-scene/per-chart model seams across orbital tiling grids
 (Landsat WRS-2 scenes, IBGE 1:250k charts, Sentinel-2 MGRS tiles) without spatial blurring:
@@ -8,7 +8,7 @@ Eliminates radiometric and per-scene/per-chart model seams across orbital tiling
   4. 2-Pass Iterative Exact-BC Screened Poisson PDE (decay length L = 20-22 km).
   5. Temporal smoothing [0.2, 0.6, 0.2] + Monotonic MRF-Safe high-res application.
 """
-from tlmg_filter.tps.screened_poisson import (
+from cohera.tps.screened_poisson import (
     safe_logit_u8,
     solve_screened_poisson_pass,
     solve_two_pass_tps,

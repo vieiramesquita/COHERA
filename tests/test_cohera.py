@@ -1,7 +1,7 @@
-"""Unit tests for tlmg_filter (L30, S2, postproc, zero-oscillations, filament-v2) and tlmg_filter.tps."""
+"""Unit tests for COHERA (`cohera.tlmg`, `cohera.guards`, `cohera.tps`, and presets)."""
 import numpy as np
 import torch
-from tlmg_filter import (
+from cohera import (
     __version__,
     list_presets,
     load_preset,
@@ -109,4 +109,4 @@ if __name__ == "__main__":
     test_zero_oscillations()
     test_surgical_filament_v2()
     test_tps_screened_poisson_reduces_seam()
-    print(f"ALL TESTS PASSED for tlmg-filter v{__version__}!")
+    print(f"ALL TESTS PASSED for cohera v{__version__}!")

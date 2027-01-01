@@ -1,10 +1,10 @@
 # ==============================================================================
-# TLMG-L30 + TPS Preset Configuration — Landsat 30 m (1984-2025, T = 42 yrs)
+# COHERA Preset Configuration — Landsat 30 m (1984-2025, T = 42 yrs)
 # ==============================================================================
 # Flagship national-scale configuration validated across Brazil (145,446 x 144,761,
 # 42 years, 85,152 PESO_AMOS-weighted validation points).
 
-preset_name: "TLMG-L30-30m"
+preset_name: "COHERA-L30-30m"
 sensor: "Landsat"
 pixel_size_m: 30.0
 years_start: 1984
@@ -35,7 +35,7 @@ postproc:
     sigma: 0.18
   linear_guard:
     enabled: true
-    use_static_osm: false        # Strict zero-OSM rule (zero retroactive temporal leakage)
+    use_static_osm: false        # External static road/river vectors not used in historical series
     frangi_sigmas: [0.7, 1.2, 2.0]
     tophat_kernel: 7             # 210 m x 210 m grey closing
     strong_trough_min: 0.20

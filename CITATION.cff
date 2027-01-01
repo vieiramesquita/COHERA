@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-title: "TLMG Filter + TPS: Transition Learning Multidimensional Gap Filter and Tile Probability Seam"
-message: "If you use TLMG Filter or TPS in your research or operational land-cover mapping, please cite this repository."
+title: "COHERA: Contextual Harmonization & Ecological Regularization Architecture (TLMG + Guards + TPS)"
+message: "If you use COHERA (or its TLMG, Guards, or TPS submodules) in your research or operational land-cover mapping, please cite this repository."
 type: software
-version: "1.0.1"
+version: "1.1.0"
 license: MIT
-repository-code: "https://github.com/vieiramesquita/TLMG_filter"
-url: "https://vieiramesquita.github.io/TLMG_filter/"
+repository-code: "https://github.com/vieiramesquita/COHERA"
+url: "https://vieiramesquita.github.io/COHERA/"
 authors:
   - family-names: "Mesquita"
     given-names: "Vinicius Vieira"
@@ -21,3 +21,4 @@ keywords:
   - bigru
   - screened-poisson
   - spatio-temporal-filtering
+  - cohera

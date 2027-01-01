@@ -1,10 +1,10 @@
-"""Stage 2 Spatial & Temporal Post-Processing for TLMG Filter (Zero Static OSM).
+"""Stage 2 Spatial & Morphological Guards for COHERA (`cohera.guards`).
 
 Includes:
   1. GPU-accelerated Edge-Aware Bilateral Potts-MRF + Multiscale Frangi Vesselness + Grey Closing
      Black Top-Hat (supporting both Landsat 30 m and Sentinel-2 10 m scales).
   2. Guarded asymmetric connected-component sieve (never overwrites linear or raw vetoes).
-  3. Surgical Filament-Only v2 Road & Pivot-Ring Filter (zero OSM, never chips pasture corners!).
+  3. Surgical Filament-Only v2 Road & Pivot-Ring Filter (21x exact-disk OpenCV acceleration).
   4. Strict Zero Temporal Oscillation Enforcement (eliminates 010, 101, 11011, 110011, 1100011 = 0).
 """
 import numpy as np
