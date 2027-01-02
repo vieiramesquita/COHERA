@@ -329,6 +329,7 @@
       <a class="toc-link" href="#motivation">1. Motivation &amp; Diagnostics</a>
       <a class="toc-link" href="#data">2. Data &amp; Validation Protocol</a>
       <a class="toc-link" href="#architecture">3. 3-Stage Architecture</a>
+      <a class="toc-link toc-sub" href="#filter-order">Execution Order &amp; Prob→Binary</a>
 
       <h4>Mathematical Methodology</h4>
       <a class="toc-link" href="#stage1">4. Stage 1 — cohera.tlmg</a>
@@ -454,33 +455,57 @@
         <div class="mermaid-box">
           <div class="mermaid">
 flowchart TD
-    subgraph IN["Annual Inputs (0–100 Probability Scale)"]
+    subgraph IN["Annual Inputs — Probability Domain (0–100)"]
         direction LR
-        A["Raw Random Forest<br/>Annual Probabilities"]
+        A["Raw Random Forest<br/>Annual Probabilities (0–100)"]
         B["Clear-Sky Observation Count<br/>(24-mo useful footprint · Landsat)"]
         C["IBGE Biome &amp;<br/>Regional Threshold"]
-        D["85k Validation Samples<br/>&amp; Ecological Priors"]
+        D["Ecological Priors &amp;<br/>Training Trajectories"]
     end
 
-    subgraph E1["Stage 1 — cohera.tlmg: Biome-Conditioned Temporal Memory"]
+    subgraph E1["Step 1 — cohera.tlmg (Probability → Probability 0–100)"]
         direction LR
-        E1a["Center-Contrast Encoder<br/>3×3 (30 m) or Dual-Ring 5×5 (10 m)"] --> E1b["Observation Reliability Gate<br/>(clear obs + sensor regime)"] --> E1c["2-Layer BiGRU<br/>+ Multi-Head Self-Attention"] --> E1d["Biome Linear-Chain CRF<br/>(Marginal Posterior 0–100)"]
+        E1a["Center-Contrast Encoder<br/>3×3 (30 m) or Dual-Ring 5×5 (10 m)"] --> E1b["Observation Reliability Gate<br/>(clear obs + sensor regime)"] --> E1c["2-Layer BiGRU<br/>+ Multi-Head Self-Attention"] --> E1d["Biome Linear-Chain CRF<br/>(Calibrated Prob. 0–100)"]
     end
 
-    subgraph E2["Stage 2 — cohera.guards: Spatial, Morphological &amp; Temporal Guards"]
+    subgraph E2A["Step 2A — cohera.guards Probabilistic Layer (Probability → Probability 0–100 + Veto Mask)"]
         direction LR
-        E2a["Bilateral Potts-MRF<br/>(edge-guided)"] --> E2b["Center Veto (&lt; 0.35)<br/>+ Frangi Vesselness + Top-Hat"] --> E2c["Guarded Sieve + Filament v2 (10 m)<br/>+ Symmetric Zero-Osc &amp; 60/40 Edges"]
+        E2a["Bilateral Potts-MRF in Log-Odds<br/>(Continuous Prob. 0–100)"]
+        E2b["Raw-Series Veto Masks<br/>Center Veto (&lt; 0.35) + Frangi + Top-Hat"]
     end
 
-    subgraph E3["Stage 3 (Optional / Standalone) — cohera.tps: Tile Probability Seam"]
+    subgraph E3["Step 3 (Optional) — cohera.tps (Probability → Harmonized Probability 0–100)"]
         direction LR
-        E3a["Median Log-Odds at Tile Borders<br/>+ Step-vs-Slope + Same-Class Guard"] --> E3b["2-Pass Screened Poisson PDE<br/>(L ≈ 20–22 km · Zero Blurring)"] --> E3c["Monotonic MRF-Safe<br/>High-Res Projection"]
+        E3a["Median Log-Odds at Tile Borders<br/>+ Step-vs-Slope + Same-Class Guard"] --> E3b["2-Pass Screened Poisson PDE<br/>(L ≈ 20–22 km · Zero Blurring)"] --> E3c["Veto-Safe Log-Odds Update<br/>(Final Prob. 0–100)"]
     end
 
-    OUT["Versioned Annual Land-Cover Products<br/>Binary Maps (2-4-8 Pyramids) + Calibrated Probabilities (0–100)"]
+    subgraph E2B["Step 2B — cohera.guards Binary Closure (Probability 0–100 → Final Binary 0/1)"]
+        direction LR
+        E2c["Veto-Aware Binarization<br/>(Threshold 0.60)"] --> E2d["Guarded 8-Connected Sieve<br/>+ Surgical Filament v2 (10 m)"] --> E2e["Symmetric Zero-Oscillations<br/>+ 60% / 40% Boundary Guards"]
+    end
 
-    IN --> E1 --> E2 --> E3 --> OUT
+    OUTP["Product A: Calibrated &amp; Seam-Free<br/>Annual Probabilities (0–100)"]
+    OUTB["Product B: Final Annual Binary Maps (0/1)<br/>(2-4-8 Pyramids · Zero Flickers)"]
+
+    IN --> E1 --> E2A --> E3
+    E3 --> OUTP
+    E3 --> E2B --> OUTB
           </div>
+        </div>
+
+        <h3 id="filter-order">3.1. Why Filters Run in This Exact Order (Probability → Harmonized Probability → Binary)</h3>
+        <p>
+          Although <strong>COHERA</strong> is packaged as three logical submodules (<code>cohera.tlmg</code>, <code>cohera.guards</code>, and <code>cohera.tps</code>), execution strictly preserves <strong>continuous probabilities (0–100)</strong> through all probabilistic stages and defers hard binarization (<code>0 / 1</code>) until the final step:
+        </p>
+        <ol>
+          <li><strong>Step 1 — Temporal Sequence First (<code>cohera.tlmg</code>, Probability → Probability):</strong> stabilizes cloud gaps and multi-year ecological trajectories across the full time series first, removing transient interannual noise and outputting calibrated marginal posterior probabilities (<code>0–100</code>).</li>
+          <li><strong>Step 2A — Probabilistic Spatial Regularization &amp; Raw Veto Extraction (<code>cohera.guards</code>, Probability → Probability + Veto Mask):</strong> the Bilateral Potts-MRF refines continuous log-odds inside homogeneous patches without binarizing, while narrow-feature vetoes (Center Veto &lt; 0.35, Frangi Vesselness, and Black Top-Hat) are extracted directly from the untouched raw probability time series so fine streams, riparian corridors, and roads are never weakened before detection.</li>
+          <li><strong>Step 3 — Cross-Tile Seam Harmonization Before Binarization (<code>cohera.tps</code>, Probability → Harmonized Probability):</strong> runs <em>after</em> Stage 1/MRF and <em>before</em> hard binarization rather than before everything else. As proved experimentally in <a href="#tps-jensen">Section 6.1</a>, applying TPS <em>before</em> the temporal network allows the nonlinear <code>BiGRU + CRF</code> to re-amplify minor residual tile offsets (turning a <code>0.72</code> log-odds residual into a <code>4.51</code> log-odds / <code>38.4 pp</code> binary jump), whereas post-TLMG 2-pass TPS measures seams on a far cleaner probability surface, cuts the extreme binary seam by <code>−68%</code>, preserves all raw linear vetoes, and requires zero GPU re-inference. <em>(Note: when <code>cohera.tps</code> is used standalone without <code>cohera.tlmg</code>, it can be applied directly to raw Random Forest probabilities before any simple median or threshold filter.)</em></li>
+          <li><strong>Step 2B — Thresholding &amp; Binary Morphological/Temporal Closure (<code>cohera.guards</code>, Probability → Final Binary):</strong> only once the continuous probability cube is temporally consistent, spatially clean, and seam-free does COHERA apply the calibrated binarization threshold (<code>0.60</code> with veto masks), followed by strictly binary operators — Guarded 8-Connected Sieve, Surgical Filament v2 (10 m), and Symmetric Zero-Oscillations + <code>60% / 40%</code> Boundary Guards — so both output products (final probabilities and final binary maps) remain fully consistent.</li>
+        </ol>
+        <div class="callout">
+          <strong class="title">Methodological Note on Threshold Calibration (0.60) &amp; Validation Independence</strong>
+          The default binarization threshold (<code>0.60</code> rather than <code>0.50</code>) compensates for temporal and spatial persistence amplification in ambiguous border pixels (cropland edges, dirt tracks, and riparian margins), preventing commission inflation while still beating the legacy median in both User's Accuracy and Producer's Accuracy. To prevent validation leakage in operational map audits (Stehman &amp; Foody, 2019), neither Stage 1 weights nor scalar thresholds should be tuned on the exact same reference points reserved for final accuracy reporting: official production deployments should train/calibrate on a dedicated training partition (or via nested spatial cross-validation) while keeping the independent accuracy assessment sample completely untouched.
         </div>
       </section>
 

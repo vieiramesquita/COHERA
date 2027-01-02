@@ -74,9 +74,11 @@ The conventional spatio-temporal median filter (`3×3` pixels in space × `5` ye
 
 ---
 
-## 3. How COHERA Works (3-Stage Architecture)
+## 3. How COHERA Works (3-Stage Architecture & Execution Order)
 
 ![COHERA 3-Stage Architecture](figures/nb_02_tlmg_tps_3stage_architecture.jpg)
+
+> **Probability-to-Binary Execution Order:** continuous probabilities (`0–100`) flow through **Step 1 (`cohera.tlmg`) → Step 2A (Potts-MRF in log-odds + raw linear veto masks) → Step 3 (`cohera.tps` Screened Poisson harmonization)**, and hard binarization (`0 / 1`) occurs only at **Step 2B** (veto-aware `0.60` threshold → Guarded Sieve → Surgical Filament v2 at 10 m → Symmetric Zero-Oscillations + `60% / 40%` Boundary Guards). Running TPS *after* Stage 1/MRF and *before* final binarization prevents the nonlinear `BiGRU + CRF` from re-amplifying residual tile steps (as proven experimentally on the Pernambuco 2020 seam: pre-TLMG left a `38.4 pp` binary jump vs. `17.1 pp` with post-TLMG 2-pass TPS), measures border jumps on a cleaner noise-free probability surface, and keeps raw linear vetoes untouched. For operational accuracy audits, Stage 1 training and threshold calibration (`0.60`) should use a dedicated training split or nested spatial cross-validation, keeping the official validation sample strictly untouched.
 
 ### Stage 1 — `cohera.tlmg`: Biome-Conditioned Temporal Memory
 - Reads the entire multi-year trajectory (`42` years at 30 m; `6` years at 10 m) using a **2-layer [BiGRU](https://doi.org/10.3115/v1/D14-1179) + [Multi-Head Self-Attention](https://doi.org/10.48550/arXiv.1706.03762) + Biome [Linear-Chain CRF](https://repository.upenn.edu/items/c9aea099-b5c8-4fdd-901c-15b6f889e4a7)**.
