@@ -92,7 +92,7 @@ The conventional spatio-temporal median filter (`3×3` pixels in space × `5` ye
 
 ![Frangi Vesselness Filter analogy from medical angiography to satellite imagery](figures/nb_04_frangi_medicina_para_satelite.jpg)
 
-![30 m visual validation across four critical Brazilian pilot sites](figures/fig_l30_pilots.jpg)
+![Close-up Landsat 30 m visual validation across Atlantic Forest, Cerrado, and Amazon](figures/fig_l30_pilots.jpg)
 
 ### Stage 3 (Optional / Standalone) — `cohera.tps`: Tile Probability Seam
 - **Screened Poisson `2×` in Pixelwise Median Log-Odds:** measures artificial border jumps across orbital scenes/charts (avoiding Jensen's inequality flattening from spatial probability averaging), filters natural ecotones via the *Step-vs-Slope* guard (and Same-Class Border Guard at 10 m), and solves a sparse Screened Poisson PDE ($L \approx 20\text{–}22\text{ km}$) that blends away border steps with **zero high-resolution blurring**.
